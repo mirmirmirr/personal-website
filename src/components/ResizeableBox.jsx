@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Rnd } from "react-rnd";
 import { FrameIcon, LayoutIcon } from "@radix-ui/react-icons";
+import { cn } from "../lib/classnames";
 
 const CORNERS = [
   { top: -5, left: -5 },
@@ -21,6 +22,7 @@ export default function ResizableBox({
   width = "100%",
   height = "auto",
   label,
+  className,
 }) {
   const [size, setSize] = useState(null); // null: use the width/height props
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -54,7 +56,7 @@ export default function ResizableBox({
       }}
       onResizeStop={() => setLive(null)}
       style={{ position: "relative" }}
-      className="border-2 border-blue md:pb-30"
+      className={cn("border-2 border-blue", className)}
     >
       {label && (
         <span className="absolute -top-7 left-0 flex items-center gap-1.5 text-[13px] font-medium text-blue">

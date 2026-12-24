@@ -1,93 +1,81 @@
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { ArrowRightIcon, ImageIcon } from "@radix-ui/react-icons";
 
 import Image from "../components/Image";
 import ResizableBox from "../components/ResizeableBox";
 import Projects from "./Projects";
-import { ArrowRightIcon } from "@radix-ui/react-icons";
 
 export default function Landing() {
   const [vw, setVw] = useState(
     typeof window !== "undefined" ? window.innerWidth : 0,
   );
-
   const isSmallScreen = vw < 640;
 
   useEffect(() => {
-    function handleResize() {
-      setVw(window.innerWidth);
-    }
+    const handleResize = () => setVw(window.innerWidth);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   return (
     <div className="relative">
-      {/* Hero Section */}
-      <div className="relative mt-4 h-svh md:mt-16 md:h-fit">
-        <ResizableBox
-          dragging={!isSmallScreen}
-          resizable={!isSmallScreen}
-          label="Intro"
-        >
-          <div className="flex h-[80dvh] flex-col items-center justify-center p-2 transition-all duration-700 ease-in-out md:h-fit md:items-start">
-            <div className="mt-4 -mb-[20px] ml-2 text-xl font-normal md:-mb-[30px]">
-              Hello! My name is
-            </div>
-            <h1 className="text-[10vw] font-normal underline decoration-blue decoration-2">
-              Miranda
-            </h1>
-            <div className="p-6 text-center text-xl md:hidden">
-              I am studying <span className="font-bold">computer science</span>{" "}
-              and
-              <span className="font-bold">
-                {" "}
-                information technology and web sciences
-              </span>{" "}
-              at Rensselaer Polytechnic Institute.
-            </div>
-            <Image
-              className="mt-2 w-[90%] md:hidden"
-              src="/pictures/miranda.png"
-              alt="Miranda"
-              priority={true}
-            />
-          </div>
-        </ResizableBox>
-      </div>
-
-      {/* Desktop Image: placed against the page column, not the window */}
-      <Image
-        src="/pictures/miranda.png"
-        alt="Miranda"
-        className="absolute top-[193px] left-[60%] z-10 hidden w-[50%] max-w-[520px] md:block"
-        priority={true}
-        lazy={false}
-      />
-
-      {/* About Section for Desktop */}
-      <div
-        className="relative z-50 hidden overflow-hidden transition-all duration-700 ease-in-out md:block"
-        style={{ height: "clamp(0px, 50vh, 500px)" }}
-      >
-        <div className="text-md mt-16 h-[133px] w-[331px]">
-          I am studying <span className="font-bold">computer science</span> and
-          <span className="font-bold">
-            {" "}
-            information technology and web sciences
-          </span>{" "}
-          at Rensselaer Polytechnic Institute.
-          <Link
-            to="/about"
-            className="group flex flex-row gap-2 text-[#0071D5] hover:font-semibold dark:text-blue"
+      {/* Hero: an Intro frame and a placed photo, side by side on wider
+          screens and stacked on phones. */}
+      <div className="mt-4 mb-20 grid items-start gap-10 md:mt-16 md:mb-28 md:grid-cols-12 md:gap-6">
+        <div className="md:col-span-8">
+          <ResizableBox
+            dragging={!isSmallScreen}
+            resizable={!isSmallScreen}
+            label="Intro"
           >
-            more about me
-            <ArrowRightIcon className="h-5 w-5" />
-          </Link>
+            {/* Sized against the frame, so the name scales as it's resized. */}
+            <div className="@container p-5 md:p-8">
+              <p className="text-lg md:text-xl">Hello! My name is</p>
+              <h1 className="-ml-[0.04em] text-[21cqw] leading-[1.1] font-normal underline decoration-blue decoration-[max(2px,0.025em)] underline-offset-[0.12em]">
+                Miranda
+              </h1>
+              <p className="mt-6 max-w-[34ch] text-base md:text-lg">
+                I am studying <span className="font-bold">computer science</span>{" "}
+                and{" "}
+                <span className="font-bold">
+                  information technology and web sciences
+                </span>{" "}
+                at Rensselaer Polytechnic Institute.
+              </p>
+              <Link
+                to="/about"
+                className="group mt-3 inline-flex items-center gap-2 text-[#0071D5] hover:underline dark:text-blue"
+              >
+                more about me
+                <ArrowRightIcon
+                  aria-hidden="true"
+                  className="h-5 w-5 transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </div>
+          </ResizableBox>
+        </div>
+
+        {/* The photo sits like an image placed on the canvas, with its
+            layer name above it. */}
+        <div className="md:col-span-4 md:mt-24">
+          <div
+            aria-hidden="true"
+            className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-muted"
+          >
+            <ImageIcon className="h-3.5 w-3.5" />
+            miranda.png
+          </div>
+          <Image
+            src="/pictures/miranda.png"
+            alt="Miranda"
+            className="aspect-[1260/1320] w-full bg-frame shadow-[0_0_0_1px_var(--line)]"
+            priority={true}
+          />
         </div>
       </div>
 
-      {/* Projects */}
       <Projects />
     </div>
   );

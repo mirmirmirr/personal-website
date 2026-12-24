@@ -39,7 +39,7 @@ function AppLayout() {
       {!isPortfolioPage && <Rulers />}
       <div
         data-ruler-origin
-        className={isPortfolioPage ? "w-full" : "w-[80vw] max-w-[1000px]"}
+        className={isPortfolioPage ? "w-full" : "w-[80vw] max-w-[1200px]"}
       >
         <Routes>
           <Route path="/" element={<Home />} />

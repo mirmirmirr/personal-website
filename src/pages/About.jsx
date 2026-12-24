@@ -15,7 +15,7 @@ export default function About() {
           fetchPriority="high"
         />
         <h1 className="text-[40px] font-bold">mirmirmirr</h1>
-        <p className="text-center">
+        <p className="max-w-[72ch] text-center">
           Hi! I&apos;m Miranda, a senior at Rensselaer Polytechnic Institute,
           pursuing a dual degree in Computer Science and Information Technology
           & Web Sciences. My passion for technology started when I became the
@@ -34,13 +34,14 @@ export default function About() {
           dragging={false}
           resizable={!isSmallScreen}
           label="Photos"
+          className="md:pb-30"
         >
           <DragCards />
         </ResizableBox>
       </div>
 
       <div className="my-8 mt-0 flex flex-col items-center justify-center gap-4 p-2 text-center md:my-0 md:p-16">
-        <p>
+        <p className="max-w-[72ch]">
           I love solving programming problems and finding ways to use technology
           to make life simpler. I especially love working on projects that sit
           at the intersection of development and design—creating experiences

@@ -271,7 +271,8 @@ function SelectionChrome({
         <span className="rounded-[3px] bg-blue px-1 py-px text-[11px] leading-4 font-medium text-white tabular-nums">
           {Math.round(w)} × {h}
         </span>
-        <div className="group/expand relative">
+        {/* The tip is placed against the row, which is centred on the card. */}
+        <div className="group/expand">
           <button
             type="button"
             onClick={onToggle}

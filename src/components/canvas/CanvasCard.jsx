@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { motion } from "motion/react";
 import { EnterFullScreenIcon, ExitFullScreenIcon } from "@radix-ui/react-icons";
 import { cn } from "../../lib/classnames";
 import CommentPin from "./CommentPin";
 import { INTERACTIVE } from "./dnd";
+import { selection } from "./selection";
 import { SPRING } from "./layout";
 
 const INSTANT = { duration: 0 };
@@ -27,6 +28,8 @@ export default function CanvasCard({
   wide,
   selected,
   free,
+  interacting,
+  inset,
   reduceMotion,
   renderContent,
   onSelect,
@@ -46,14 +49,24 @@ export default function CanvasCard({
   });
   const { setNodeRef: setDropRef } = useDroppable({ id: item.id });
 
+  const nodeRef = useRef(null);
   const ref = useCallback(
     (node) => {
+      nodeRef.current = node;
       setDragRef(node);
       setDropRef(node);
       setActivatorNodeRef(node);
     },
     [setDragRef, setDropRef, setActivatorNodeRef],
   );
+
+  // Tell the rulers which card to highlight.
+  useEffect(() => {
+    const node = nodeRef.current;
+    if (!selected || !node) return;
+    selection.set(node);
+    return () => selection.clear(node);
+  }, [selected]);
 
   // A group isn't a toggle button, so drop dnd-kit's aria-pressed.
   const a11y = { ...attributes };
@@ -103,9 +116,9 @@ export default function CanvasCard({
             item={item}
             tier={tier}
             wide={wide}
-            selected={selected}
             renderContent={renderContent}
           />
+          {!selected && !interacting && <HoverOutline />}
           {item.note && (
             <CommentPin text={item.note} className="-top-3.5 right-6" />
           )}
@@ -113,6 +126,8 @@ export default function CanvasCard({
             <SelectionChrome
               w={slot.w}
               h={slot.h}
+              toLeft={rect.x + inset}
+              toTop={rect.y + inset}
               expanded={tier === "expanded"}
               onResizeStart={onResizeStart}
               onToggle={onToggleExpand}
@@ -124,12 +139,16 @@ export default function CanvasCard({
   );
 }
 
-/** The visible card: border, surface and content for its size tier. */
+/**
+ * The visible card: border, surface and content for its size tier. On the
+ * canvas, hover and selection are drawn as separate outlines around it, the
+ * way Figma does; `open` is the stacked (mobile) layout's own highlight.
+ */
 export function CardFace({
   item,
   tier,
   wide,
-  selected,
+  open,
   lifted,
   stacked = false,
   renderContent,
@@ -138,9 +157,9 @@ export function CardFace({
     <div
       className={cn(
         "h-full w-full overflow-hidden rounded-xl border-2 bg-card transition-[border-color,box-shadow]",
-        selected || lifted
+        open
           ? "border-blue"
-          : "border-line group-hover/card:border-blue/60 group-focus-visible/card:border-blue",
+          : "border-line group-focus-visible/card:border-blue",
         lifted && "shadow-xl shadow-black/15",
       )}
     >
@@ -174,16 +193,60 @@ function TierFade({ tier, children }) {
   );
 }
 
+// Figma's hover box: a square outline on the card's bounds, drawn over its
+// rounded border. Also shown for keyboard focus.
+function HoverOutline() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 border-2 border-blue opacity-0 group-hover/card:opacity-100 group-focus-visible/card:opacity-100"
+    />
+  );
+}
+
+export function SelectionOutline() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 border-2 border-blue"
+    />
+  );
+}
+
+// Each handle is a small square on a corner, with a larger invisible hit area
+// so it's easy to grab.
 const CORNERS = [
-  ["top-left", "-top-[7px] -left-[7px]", "nwse-resize"],
-  ["top-right", "-top-[7px] -right-[7px]", "nesw-resize"],
-  ["bottom-left", "-bottom-[7px] -left-[7px]", "nesw-resize"],
-  ["bottom-right", "-bottom-[7px] -right-[7px]", "nwse-resize"],
+  ["top-left", "-top-2.5 -left-2.5", "nwse-resize"],
+  ["top-right", "-top-2.5 -right-2.5", "nesw-resize"],
+  ["bottom-left", "-bottom-2.5 -left-2.5", "nesw-resize"],
+  ["bottom-right", "-bottom-2.5 -right-2.5", "nwse-resize"],
 ];
 
-function SelectionChrome({ w, h, expanded, onResizeStart, onToggle }) {
+function SelectionChrome({
+  w,
+  h,
+  toLeft,
+  toTop,
+  expanded,
+  onResizeStart,
+  onToggle,
+}) {
   return (
     <>
+      <SelectionOutline />
+
+      {/* Dashed guides out to the frame's edges. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-full border-t border-dashed border-blue"
+        style={{ width: toLeft }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-full left-1/2 border-l border-dashed border-blue"
+        style={{ height: toTop }}
+      />
+
       {CORNERS.map(([corner, position, cursor]) => (
         <div
           key={corner}
@@ -191,33 +254,71 @@ function SelectionChrome({ w, h, expanded, onResizeStart, onToggle }) {
           aria-hidden="true"
           onPointerDown={(e) => onResizeStart(e, corner, cursor)}
           className={cn(
-            "absolute z-10 h-3.5 w-3.5 touch-none border-2 border-blue bg-frame",
+            "absolute z-10 flex h-5 w-5 touch-none items-center justify-center",
             position,
           )}
           style={{ cursor }}
-        />
+        >
+          <span className="h-2.5 w-2.5 border-[1.5px] border-blue bg-white" />
+        </div>
       ))}
+
       <div
         data-no-drag
         onPointerDown={(e) => e.stopPropagation()}
-        className="absolute top-full left-1/2 z-10 mt-2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap"
+        className="absolute top-full left-1/2 z-10 mt-1.5 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap"
       >
-        <span className="rounded bg-blue px-1.5 py-px text-[11px] font-medium text-white tabular-nums">
+        <span className="rounded-[3px] bg-blue px-1 py-px text-[11px] leading-4 font-medium text-white tabular-nums">
           {Math.round(w)} × {h}
         </span>
-        <button
-          type="button"
-          onClick={onToggle}
-          className="flex cursor-pointer items-center gap-1 rounded border border-line bg-frame px-1.5 py-px text-[11px] transition-colors hover:border-blue hover:text-blue"
-        >
-          {expanded ? (
-            <ExitFullScreenIcon aria-hidden="true" className="h-3 w-3" />
-          ) : (
-            <EnterFullScreenIcon aria-hidden="true" className="h-3 w-3" />
-          )}
-          {expanded ? "Collapse" : "Expand"}
-        </button>
+        <div className="group/expand relative">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={expanded ? "Collapse card" : "Expand card"}
+            aria-describedby={TIP_ID}
+            className="flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-[3px] border border-line bg-frame text-muted transition-colors hover:border-blue hover:text-blue"
+          >
+            {expanded ? (
+              <ExitFullScreenIcon aria-hidden="true" className="h-3 w-3" />
+            ) : (
+              <EnterFullScreenIcon aria-hidden="true" className="h-3 w-3" />
+            )}
+          </button>
+          <ExpandTip label={expanded ? "Collapse" : "Expand"} />
+        </div>
       </div>
     </>
+  );
+}
+
+const TIP_ID = "card-expand-tip";
+// The tip shows by itself the first time a card is selected, so people
+// learn the double-click shortcut; after that only on hover or focus.
+let tipShown = false;
+
+function ExpandTip({ label }) {
+  const [intro, setIntro] = useState(() => !tipShown);
+  useEffect(() => {
+    tipShown = true;
+    if (!intro) return;
+    const timer = setTimeout(() => setIntro(false), 2800);
+    return () => clearTimeout(timer);
+  }, [intro]);
+
+  return (
+    <span
+      id={TIP_ID}
+      role="tooltip"
+      className={cn(
+        "pointer-events-none absolute top-full left-1/2 mt-1.5 flex -translate-x-1/2 items-center gap-1.5 rounded-[4px] bg-neutral-900 px-1.5 py-0.5 text-[11px] leading-4 whitespace-nowrap text-white shadow-md transition-opacity duration-150 dark:bg-neutral-700",
+        intro
+          ? "opacity-100"
+          : "opacity-0 group-hover/expand:opacity-100 group-hover/expand:delay-300 group-has-[:focus-visible]/expand:opacity-100",
+      )}
+    >
+      {label}
+      <span className="text-white/60">Double-click card</span>
+    </span>
   );
 }

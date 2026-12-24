@@ -3,10 +3,10 @@ import { Rnd } from "react-rnd";
 import { FrameIcon, LayoutIcon } from "@radix-ui/react-icons";
 
 const CORNERS = [
-  { top: -8, left: -8 },
-  { top: -8, right: -8 },
-  { bottom: -8, left: -8 },
-  { bottom: -8, right: -8 },
+  { top: -5, left: -5 },
+  { top: -5, right: -5 },
+  { bottom: -5, left: -5 },
+  { bottom: -5, right: -5 },
 ];
 
 /**
@@ -81,13 +81,13 @@ export default function ResizableBox({
         <div
           key={i}
           aria-hidden="true"
-          className="pointer-events-none absolute h-[15px] w-[15px] border-2 border-blue bg-background"
+          className="pointer-events-none absolute h-2.5 w-2.5 border-[1.5px] border-blue bg-white"
           style={position}
         />
       ))}
 
       {live && (
-        <span className="absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded bg-blue px-1.5 py-px text-[11px] font-medium whitespace-nowrap text-white tabular-nums">
+        <span className="absolute top-full left-1/2 mt-1.5 -translate-x-1/2 rounded-[3px] bg-blue px-1 py-px text-[11px] leading-4 font-medium whitespace-nowrap text-white tabular-nums">
           {Math.round(live.w)} × {Math.round(live.h)}
         </span>
       )}

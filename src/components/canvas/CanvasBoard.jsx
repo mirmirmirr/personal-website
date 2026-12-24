@@ -12,7 +12,7 @@ import { LayoutIcon } from "@radix-ui/react-icons";
 import Frame from "./Frame";
 import CommentPin from "./CommentPin";
 import Connector from "./Connector";
-import CanvasCard, { CardFace } from "./CanvasCard";
+import CanvasCard, { CardFace, SelectionOutline } from "./CanvasCard";
 import useElementWidth from "./useElementWidth";
 import { trackPointer } from "./gesture";
 import {
@@ -30,6 +30,7 @@ import {
   CANVAS_MIN_WIDTH,
   COLS,
   EXPANDED,
+  FRAME_PADDING,
   GAP,
   SPRING,
   moveTo,
@@ -284,7 +285,7 @@ export default function CanvasBoard({
       </button>
     ) : (
       <p className="text-[12px] text-muted">
-        Drag cards around, or select one to resize it
+        Drag to rearrange, double-click to expand
       </p>
     )
   ) : (
@@ -346,6 +347,8 @@ export default function CanvasBoard({
                   wide={slot.w >= WIDE_MIN_W}
                   selected={selected === id}
                   free={resizing?.id === id}
+                  interacting={Boolean(drag || resizing)}
+                  inset={FRAME_PADDING}
                   reduceMotion={reduceMotion}
                   renderContent={renderContent}
                   onSelect={() => setSelected(id)}
@@ -382,7 +385,8 @@ export default function CanvasBoard({
               }
             >
               {activeSlot && (
-                <div className="h-full w-full cursor-grabbing">
+                <div className="relative h-full w-full cursor-grabbing">
+                  <SelectionOutline />
                   <CardFace
                     item={byId[drag.id]}
                     tier={tierFor(activeSlot.w, activeSlot.h)}
@@ -423,7 +427,7 @@ export default function CanvasBoard({
                     item={item}
                     tier={open ? "expanded" : "medium"}
                     wide={false}
-                    selected={open}
+                    open={open}
                     stacked
                     renderContent={renderContent}
                   />

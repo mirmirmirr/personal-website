@@ -13,6 +13,7 @@ import Portfolio from "./pages/Portfolio.jsx";
 import Projects from "./pages/Projects.jsx";
 import About from "./pages/About.jsx";
 import Footer from "./components/Footer.jsx";
+import Rulers from "./components/Rulers.jsx";
 
 function AppLayout() {
   const location = useLocation();
@@ -34,7 +35,12 @@ function AppLayout() {
     <div
       className={`mb-32 ${isPortfolioPage ? "" : "flex justify-center p-8"}`}
     >
-      <div className={isPortfolioPage ? "w-full" : "w-[80vw] max-w-[1000px]"}>
+      {/* The portfolio is its own pannable canvas, so page rulers don't apply. */}
+      {!isPortfolioPage && <Rulers />}
+      <div
+        data-ruler-origin
+        className={isPortfolioPage ? "w-full" : "w-[80vw] max-w-[1000px]"}
+      >
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/portfolio" element={<Portfolio />} />

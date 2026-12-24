@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { FrameIcon } from "@radix-ui/react-icons";
 import { cn } from "../../lib/classnames";
+import { FRAME_PADDING } from "./layout";
 
 /**
  * A Figma-style frame: a surface with its name sitting just above the
@@ -21,7 +22,10 @@ export default function Frame({ label, actions, className, children }) {
         </h2>
         {actions}
       </div>
-      <div className="bg-frame p-4 shadow-[0_0_0_1px_var(--line)]">
+      <div
+        className="bg-frame shadow-[0_0_0_1px_var(--line)]"
+        style={{ padding: FRAME_PADDING }}
+      >
         {children}
       </div>
     </section>

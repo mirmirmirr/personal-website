@@ -4,6 +4,8 @@
 
 export const COLS = 6;
 export const GAP = 16;
+// Space between a frame's edge and the cards inside it.
+export const FRAME_PADDING = 16;
 export const SNAP = 8;
 export const MIN_SPAN = 2;
 export const MIN_H = 160;

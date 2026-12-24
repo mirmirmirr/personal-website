@@ -2,15 +2,14 @@ import ResizableBox from "../components/ResizeableBox";
 import DragCards from "../components/cards/DragCards";
 
 export default function About() {
-  const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const isSmallScreen = vw < 640;
+  const isSmallScreen = window.innerWidth < 640;
 
   return (
     <div className="flex w-full flex-col justify-center transition-all duration-700 ease-in-out">
       <div className="flex flex-col items-center justify-center gap-4 p-2 md:p-16">
         <img
-          src="pictures/headshot_circle.png"
+          src="/pictures/headshot_circle.png"
           alt="Miranda Headshot 2024"
           className="h-full w-36 object-cover"
           fetchPriority="high"
@@ -28,9 +27,9 @@ export default function About() {
         </p>
       </div>
 
-      <div className="my-8 flex w-full max-w-4xl items-center justify-center md:my-0">
+      <div className="my-8 flex w-full items-center justify-center md:my-0">
         <ResizableBox
-          width={Math.min(vw * 0.85, 1000)}
+          width="100%"
           height={isSmallScreen ? vh * 0.6 : 350}
           dragging={false}
         >

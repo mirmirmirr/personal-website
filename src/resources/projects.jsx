@@ -112,7 +112,7 @@ export const projectData = [
       </>,
       <>
         My friends and I built this in our spare time as an upgraded version of
-        our first project, tomeeto. We're continuously adding cool features and
+        our first project, tomeeto. We&apos;re continuously adding cool features and
         polishing the design to make group scheduling even easier and more
         enjoyable!
       </>,
@@ -143,7 +143,7 @@ export const projectData = [
     github: "https://github.com/microsoft/PowerToys",
     description: [
       <>
-        This project was developed with regular meeting with Microsoft engineers
+        This project was developed with regular meetings with Microsoft engineers
         and product managers to ensure alignment with the PowerToys vision and
         user needs.
       </>,
@@ -180,7 +180,7 @@ export const projectData = [
     github: "https://github.com/mirmirmirr/AsianCafe",
     description: [
       "This project is currently paused as of March 2025 because the business was sold to new owners.",
-      "I'm developed this website and POS system to support a local restaurant. The goal was to improve their ordering system, enhance customer convenience, and create a system where they could access in person and online orders in one place.",
+      "I developed this website and POS system to support a local restaurant. The goal was to improve their ordering system, enhance customer convenience, and create a system where they could access in person and online orders in one place.",
       "The frontend is built with Next.js, the backend is powered by Django with a PostgreSQL database, and the POS system is developed using Flutter for seamless cross-platform functionality on both Windows and iPadOS.",
     ],
   },
@@ -193,7 +193,7 @@ export const projectData = [
     github: "https://github.com/plan-cake/tomeeto-archive",
     description: [
       "tomeeto is a scheduling website that solves the logistics problem of figuring out when everyone is available to meet. Our goal was to simplify the process of communication with a simple and intuitive interface.",
-      "The team and I worked on this project using Agile Methodologies, and I was responsible for frontend developement and design.",
+      "The team and I worked on this project using Agile Methodologies, and I was responsible for frontend development and design.",
     ],
   },
   {
@@ -204,7 +204,7 @@ export const projectData = [
     images: ["/projects/AIpaca.png"],
     github: "https://github.com/LawrenceMiao/AI-paca",
     description: [
-      "AI-paca, submitted for SASE Hacks 2024, is a mobile app that lets users photograph animal sightings, which are then analyzed by a deep learning classifier to identify species. The goal was to help adolescents participate in conservation efforts using their phones and help researches have more access to data.",
+      "AI-paca, submitted for SASE Hacks 2024, is a mobile app that lets users photograph animal sightings, which are then analyzed by a deep learning classifier to identify species. The goal was to help adolescents participate in conservation efforts using their phones and help researchers have more access to data.",
     ],
   },
 ];

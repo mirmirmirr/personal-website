@@ -15,8 +15,8 @@ export default function Image({
         className={className}
         src={src}
         alt={alt}
-        fetchpriority={priority ? "high" : ""}
-        loading={lazy ? "lazy" : ""}
+        fetchPriority={priority ? "high" : undefined}
+        loading={lazy ? "lazy" : undefined}
       />
     </picture>
   );

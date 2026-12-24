@@ -44,11 +44,11 @@ const Port = ({ containerRef, images }) => {
         <div className="flex flex-col gap-2">
           <p>I love creating art in my free time.</p>
           <p>
-            Although I don't have much time to draw anymore, I still try to find
+            Although I don&apos;t have much time to draw anymore, I still try to find
             ways to stay connected to my creative side.
           </p>
           <p>
-            Whether it be creating club logos are designing posters and
+            Whether it be creating club logos or designing posters and
             graphics, I love creating things.
           </p>
         </div>

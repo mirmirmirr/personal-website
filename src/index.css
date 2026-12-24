@@ -35,6 +35,11 @@
   .dark {
     --background: var(--color-black);
     --foreground: var(--color-white);
+    color-scheme: dark;
+  }
+
+  .light {
+    color-scheme: light;
   }
 
   /* Sync with system preferences automatically if no class is present */

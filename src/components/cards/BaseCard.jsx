@@ -111,9 +111,11 @@ export default function BaseCard({
             style={{ width: "100%", height: "100%" }}
           >
             <div
-              className={`w-full p-4 ${
-                isSelected ? "min-w-[160px]" : "group h-[225px]"
-              }`}
+              className={cn(
+                "w-full p-4",
+                isSelected ? "min-w-[160px]" : "group h-[225px]",
+                showDescription && "md:w-56 md:shrink-0",
+              )}
             >
               {children}
 

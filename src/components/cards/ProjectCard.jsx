@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { cn } from "../../lib/classnames";
 import BaseCard from "./BaseCard";
 
@@ -23,15 +22,15 @@ export default function ProjectCard({
             {d}
           </div>
         ))}
-        <Link
-          to={github}
+        <a
+          href={github}
           target="_blank"
           rel="noopener noreferrer"
           className="text-[14px] underline hover:text-blue"
           onClick={(e) => e.stopPropagation()}
         >
-          Github
-        </Link>
+          GitHub
+        </a>
         <div className={cn("mt-2 flex flex-wrap gap-2", isShrunk && "hidden")}>
           {stack.map((tech, index) => (
             <div

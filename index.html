@@ -9,6 +9,16 @@
       content="Miranda Zheng's Personal Website, with work experience and projects."
     />
     <title>Miranda Zheng</title>
+    <script>
+      // Apply the theme before first paint so there is no flash of the wrong one.
+      try {
+        var stored = localStorage.getItem("theme");
+        var dark = stored
+          ? stored === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.add(dark ? "dark" : "light");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

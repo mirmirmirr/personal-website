@@ -29,7 +29,7 @@ export default function ResizableBox({
           return (
             <div
               key={corner}
-              className="bg-background-light dark:bg-background-dark absolute h-[15px] w-[15px] border-2 border-blue"
+              className="absolute h-[15px] w-[15px] border-2 border-blue bg-background"
               style={position}
             ></div>
           );

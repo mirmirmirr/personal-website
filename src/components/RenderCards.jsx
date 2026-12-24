@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import ExperienceCard from "./cards/ExperienceCard";
 import ProjectCard from "./cards/ProjectCard";
 
+const ROW_SIZE = 3;
+
 export default function RenderCards({ items, type }) {
   const [selectedCard, setSelectedCard] = useState(null);
   const cardsRef = useRef(null);
@@ -59,6 +61,18 @@ export default function RenderCards({ items, type }) {
           </div>
         );
       })}
+
+      {/* Keep a short last row on the same 3-column rhythm instead of
+          stretching its cards across the full width. */}
+      {Array.from({ length: Math.max(0, ROW_SIZE - items.length) }, (_, i) => (
+        <div
+          key={`spacer-${i}`}
+          aria-hidden="true"
+          className={`hidden transition-all duration-500 ease-in-out md:block md:basis-0 ${
+            selectedCard !== null ? "md:grow-[1]" : "md:grow-[2]"
+          }`}
+        />
+      ))}
     </div>
   );
 }

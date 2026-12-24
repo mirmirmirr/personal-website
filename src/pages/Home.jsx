@@ -1,4 +1,3 @@
-// src/pages/Landing.jsx
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 
@@ -23,10 +22,10 @@ export default function Landing() {
   }, []);
 
   return (
-    <>
+    <div className="relative">
       {/* Hero Section */}
       <div className="relative mt-4 h-svh md:mt-16 md:h-fit">
-        <ResizableBox dragging={!isSmallScreen}>
+        <ResizableBox dragging={!isSmallScreen} label="Intro">
           <div className="flex h-[80dvh] flex-col items-center justify-center p-2 transition-all duration-700 ease-in-out md:h-fit md:items-start">
             <div className="mt-4 -mb-[20px] ml-2 text-xl font-normal md:-mb-[30px]">
               Hello! My name is
@@ -43,21 +42,21 @@ export default function Landing() {
               </span>{" "}
               at Rensselaer Polytechnic Institute.
             </div>
-            <img
+            <Image
               className="mt-2 w-[90%] md:hidden"
               src="/pictures/miranda.png"
               alt="Miranda"
-              fetchPriority="high"
+              priority={true}
             />
           </div>
         </ResizableBox>
       </div>
 
-      {/* Desktop Image */}
+      {/* Desktop Image: placed against the page column, not the window */}
       <Image
         src="/pictures/miranda.png"
         alt="Miranda"
-        className="absolute top-[25%] left-[58%] z-10 hidden w-[38%] max-w-[520px] md:block"
+        className="absolute top-[193px] left-[60%] z-10 hidden w-[50%] max-w-[520px] md:block"
         priority={true}
         lazy={false}
       />
@@ -86,6 +85,6 @@ export default function Landing() {
 
       {/* Projects */}
       <Projects />
-    </>
+    </div>
   );
 }

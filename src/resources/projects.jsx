@@ -3,6 +3,7 @@ export const experienceData = [
     id: 1,
     title: "Software Engineer Intern",
     company: "Lockheed Martin",
+    note: "Came back for a second summer.",
     duration: ["May 2025 - August 2025", "May 2024 - August 2024"],
     images: ["/company_logos/lockheed.png"],
     description: [
@@ -73,16 +74,9 @@ export const experienceData = [
 export const projectData = [
   {
     id: 13,
-    title: (
-      <a
-        href="https://plancake.org"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline hover:text-blue"
-      >
-        Plancake
-      </a>
-    ),
+    title: "Plancake",
+    site: "https://plancake.org",
+    note: "Built with friends in our spare time. Still adding features.",
     stack: ["Next.js", "TailwindCSS", "Django", "PostgreSQL"],
     duration: ["May 2025 - Present"],
     images: ["/projects/plancake-dark.png"],
@@ -112,8 +106,8 @@ export const projectData = [
       </>,
       <>
         My friends and I built this in our spare time as an upgraded version of
-        our first project, tomeeto. We&apos;re continuously adding cool features and
-        polishing the design to make group scheduling even easier and more
+        our first project, tomeeto. We&apos;re continuously adding cool features
+        and polishing the design to make group scheduling even easier and more
         enjoyable!
       </>,
     ],
@@ -131,21 +125,16 @@ export const projectData = [
   },
   {
     id: 17,
-    title: (
-      <div>
-        Microsoft PowerToys <br></br>
-        Keystroke Overlay
-      </div>
-    ),
+    title: "Microsoft PowerToys Keystroke Overlay",
     stack: ["C#", "WinUI3", "XAML", "MVVM"],
     duration: ["September 2025 - December 2025"],
     images: ["/projects/keystroke-settings.png"],
     github: "https://github.com/microsoft/PowerToys",
     description: [
       <>
-        This project was developed with regular meetings with Microsoft engineers
-        and product managers to ensure alignment with the PowerToys vision and
-        user needs.
+        This project was developed with regular meetings with Microsoft
+        engineers and product managers to ensure alignment with the PowerToys
+        vision and user needs.
       </>,
       <>
         Collaborated in a team of 5 to develop a keystroke overlay feature for
@@ -162,6 +151,7 @@ export const projectData = [
   {
     id: 16,
     title: "FlyBy",
+    note: "Took second place at the NSBE x SHPE hackathon.",
     stack: ["React", "Typescript", "Python", "FastAPI"],
     duration: ["February 2025"],
     images: ["/projects/flyby.png"],
@@ -187,6 +177,7 @@ export const projectData = [
   {
     id: 11,
     title: "tomeeto",
+    note: "Our first try at group scheduling. It grew up into Plancake.",
     stack: ["React", "TailwindCSS", "Flask", "MySQL"],
     duration: ["September 2024 - December 2024"],
     images: ["/projects/tomeetohome.png", "/projects/tomeeto.png"],

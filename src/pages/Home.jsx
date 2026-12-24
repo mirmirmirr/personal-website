@@ -35,13 +35,12 @@ export default function Landing() {
               <h1 className="-ml-[0.04em] text-[21cqw] leading-[1.1] font-normal underline decoration-blue decoration-[max(2px,0.025em)] underline-offset-[0.12em]">
                 Miranda
               </h1>
-              <p className="mt-6 max-w-[34ch] text-base md:text-lg">
-                I am studying <span className="font-bold">computer science</span>{" "}
-                and{" "}
-                <span className="font-bold">
-                  information technology and web sciences
-                </span>{" "}
-                at Rensselaer Polytechnic Institute.
+              <p className="mt-6 max-w-[36ch] text-base md:text-lg">
+                I&apos;m a software engineer at{" "}
+                <span className="font-bold">Bloomberg</span> on the{" "}
+                <span className="font-bold">CalcrtX Orchestration</span> team.
+                I studied computer science and information technology and web
+                sciences at Rensselaer Polytechnic Institute.
               </p>
               <Link
                 to="/about"

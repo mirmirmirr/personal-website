@@ -1,5 +1,18 @@
 export const experienceData = [
   {
+    id: 4,
+    title: "Software Engineer",
+    company: "Bloomberg",
+    duration: ["2026 - Present"],
+    images: ["/company_logos/bloomberg.jpg"],
+    description: [
+      <>
+        I&apos;m a software engineer on the{" "}
+        <strong>CalcrtX Orchestration</strong> team.
+      </>,
+    ],
+  },
+  {
     id: 1,
     title: "Software Engineer Intern",
     company: "Lockheed Martin",

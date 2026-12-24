@@ -7,10 +7,12 @@ import {
 
 // Default card sizes in grid columns (of 6) and px. Bigger cards are the
 // projects worth looking at first; "Tidy up" returns to exactly this.
+// Two by two, with the current job first.
 const EXPERIENCE_SIZES = {
-  1: { span: 2, h: 224 },
-  2: { span: 2, h: 224 },
-  3: { span: 2, h: 224 },
+  4: { span: 3, h: 224 }, // Bloomberg
+  1: { span: 3, h: 224 }, // Lockheed Martin
+  2: { span: 3, h: 224 }, // Johnson & Johnson
+  3: { span: 3, h: 224 }, // NASA
 };
 
 const PROJECT_SIZES = {

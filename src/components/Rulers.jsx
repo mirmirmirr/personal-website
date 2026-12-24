@@ -3,7 +3,7 @@ import { selection } from "./canvas/selection";
 
 const SIZE = 20; // ruler thickness, px
 const STEP = 100; // px between labels
-const EDGE_GAP = 28; // hide regular labels this close to a highlighted edge
+const LABEL_GAP = 6; // least space between a label and a highlighted edge
 
 /**
  * Figma-style rulers along the top and left of the window. 0,0 is the
@@ -143,29 +143,43 @@ function drawRuler(canvas, { length, origin, band, colors, vertical }) {
     ctx.restore();
   };
 
+  // Where the selected card's edge numbers go: just inside the band, so the
+  // edge line doesn't run through them, or outside if the band is too
+  // narrow for both.
+  const edges = band
+    ? band.map((edge, i) => {
+        const text = String(Math.round(edge - origin));
+        return { edge, text, width: ctx.measureText(text).width, i };
+      })
+    : [];
+  if (band) {
+    const inside = band[1] - band[0] > edges[0].width + edges[1].width + 12;
+    for (const e of edges) {
+      const dir = (e.i === 0) === inside ? 1 : -1;
+      e.at = e.edge + dir * (e.width / 2 + 3);
+    }
+  }
+
   const first = Math.floor(-origin / STEP) * STEP;
   ctx.fillStyle = colors.text;
   for (let v = first; origin + v < length + STEP; v += STEP) {
     const at = Math.round(origin + v) + 0.5;
     ctx.fillRect(at - 0.5, 0, 1, 4);
-    const nearEdge =
-      band &&
-      (Math.abs(at - band[0]) < EDGE_GAP || Math.abs(at - band[1]) < EDGE_GAP);
-    if (!nearEdge) label(String(v), at);
+    const text = String(v);
+    const half = ctx.measureText(text).width / 2;
+    // Skip a regular label that would touch an edge line or number.
+    const crowded = edges.some(
+      (e) =>
+        Math.abs(at - e.edge) < half + LABEL_GAP ||
+        Math.abs(at - e.at) < half + e.width / 2 + LABEL_GAP,
+    );
+    if (!crowded) label(text, at);
   }
 
-  if (band) {
-    ctx.fillStyle = colors.blue;
-    // Tuck each edge's number just inside the band so the edge line doesn't
-    // run through it; if the band is too narrow for both, put them outside.
-    const texts = band.map((edge) => String(Math.round(edge - origin)));
-    const widths = texts.map((t) => ctx.measureText(t).width);
-    const inside = band[1] - band[0] > widths[0] + widths[1] + 12;
-    band.forEach((edge, i) => {
-      ctx.fillRect(Math.round(edge), 0, 1, SIZE);
-      const dir = (i === 0) === inside ? 1 : -1;
-      label(texts[i], edge + dir * (widths[i] / 2 + 3));
-    });
+  ctx.fillStyle = colors.blue;
+  for (const e of edges) {
+    ctx.fillRect(Math.round(e.edge), 0, 1, SIZE);
+    label(e.text, e.at);
   }
 }
 

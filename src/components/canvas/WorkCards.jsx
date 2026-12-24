@@ -14,7 +14,14 @@ export function ExperienceContent({ item, tier, wide, stacked }) {
     <div className="shrink-0">
       <div className="mb-3 flex gap-2">
         {images.map((src) => (
-          <img key={src} src={src} alt="" className="h-12 w-auto" />
+          <img
+            key={src}
+            src={src}
+            alt=""
+            className="h-12 w-auto"
+            // A logo that hasn't been added yet leaves no broken image.
+            onError={(e) => (e.currentTarget.hidden = true)}
+          />
         ))}
       </div>
       <h3 className="leading-snug font-semibold">{company}</h3>

@@ -16,14 +16,14 @@ export default function About() {
         />
         <h1 className="text-[40px] font-bold">mirmirmirr</h1>
         <p className="max-w-[72ch] text-center">
-          Hi! I&apos;m Miranda, a senior at Rensselaer Polytechnic Institute,
-          pursuing a dual degree in Computer Science and Information Technology
-          & Web Sciences. My passion for technology started when I became the
-          go-to &apos;tech person&apos; in my family — I spent hours
-          troubleshooting phone and computer issues and teaching my grandpa
-          easier ways to use his phone. At the end of high school, my sister
-          inspired me to choose computer science as my major, and I&apos;ve been
-          loving it ever since.
+          Hi! I&apos;m Miranda, a software engineer at Bloomberg and I graduated
+          from Rensselaer Polytechnic Institute in May 2026 with a dual degree
+          in Computer Science and Information Technology & Web Sciences. My
+          passion for technology started when I became the go-to &apos;tech
+          person&apos; in my family — I spent hours troubleshooting phone and
+          computer issues and teaching my grandpa easier ways to use his phone.
+          At the end of high school, my sister inspired me to choose computer
+          science as my major, and I&apos;ve been loving it ever since.
         </p>
       </div>
 

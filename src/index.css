@@ -176,3 +176,45 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 } */
+
+/* Scrollbars: a pill thumb floating in a plain track that matches the
+   rulers, with no border line between the track and the page. */
+:root {
+  --scrollbar-thumb: color-mix(in srgb, var(--muted) 40%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--frame);
+  border: none;
+  box-shadow: none;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-blue);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* Firefox has no ::-webkit-scrollbar. This stays out of Chrome and Safari,
+   where scrollbar-color would switch the styles above off. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--scrollbar-thumb) var(--frame);
+  }
+}

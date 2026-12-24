@@ -29,8 +29,9 @@ export default function Rulers() {
         ?.getBoundingClientRect();
       if (!origin) return;
       const sel = selection.get()?.getBoundingClientRect() ?? null;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      // The viewport without the page's scrollbars, which take up space.
+      const w = document.documentElement.clientWidth;
+      const h = document.documentElement.clientHeight;
       const theme = document.documentElement.className;
 
       const key = [
@@ -77,12 +78,12 @@ export default function Rulers() {
       <canvas
         ref={topRef}
         className="fixed top-0 left-0 z-40"
-        style={{ height: SIZE, width: "100vw" }}
+        style={{ height: SIZE }}
       />
       <canvas
         ref={leftRef}
         className="fixed top-0 left-0 z-40"
-        style={{ width: SIZE, height: "100vh" }}
+        style={{ width: SIZE }}
       />
       <div
         className="fixed top-0 left-0 z-40 border-r border-b border-line bg-frame"
@@ -99,6 +100,8 @@ function drawRuler(canvas, { length, origin, band, colors, vertical }) {
   if (canvas.width !== cw * dpr || canvas.height !== ch * dpr) {
     canvas.width = cw * dpr;
     canvas.height = ch * dpr;
+    canvas.style.width = `${cw}px`;
+    canvas.style.height = `${ch}px`;
   }
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

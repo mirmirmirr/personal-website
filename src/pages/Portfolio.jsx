@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import items from "../resources/portfolio.json";
 import ImageGallery from "../components/ImageGallery";
 

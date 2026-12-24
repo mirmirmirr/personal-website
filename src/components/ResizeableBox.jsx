@@ -1,18 +1,58 @@
-// src/components/ResizableBox.jsx
+import { useState } from "react";
 import { Rnd } from "react-rnd";
-import { FrameIcon } from "@radix-ui/react-icons";
+import { FrameIcon, LayoutIcon } from "@radix-ui/react-icons";
 
+const CORNERS = [
+  { top: -8, left: -8 },
+  { top: -8, right: -8 },
+  { bottom: -8, left: -8 },
+  { bottom: -8, right: -8 },
+];
+
+/**
+ * A free-floating selected frame: drag it (when `dragging`), resize it from
+ * any edge or corner (when `resizable`), and "Tidy up" puts it back. It stays
+ * inside the page so it can't be lost off-screen.
+ */
 export default function ResizableBox({
   children,
   dragging = true,
+  resizable = true,
   width = "100%",
-  height = "80%",
+  height = "auto",
   label,
 }) {
+  const [size, setSize] = useState(null); // null: use the width/height props
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [live, setLive] = useState(null); // size readout while resizing
+
+  const moved = size !== null || position.x !== 0 || position.y !== 0;
+
+  const reset = () => {
+    setSize(null);
+    setPosition({ x: 0, y: 0 });
+  };
+
   return (
     <Rnd
+      bounds="body"
+      cancel=".frame-control"
       disableDragging={!dragging}
-      size={{ width, height }}
+      enableResizing={resizable}
+      minWidth={320}
+      minHeight={200}
+      size={size ?? { width, height }}
+      position={position}
+      onDragStop={(_, d) => setPosition({ x: d.x, y: d.y })}
+      onResizeStart={(_, __, ref) =>
+        setLive({ w: ref.offsetWidth, h: ref.offsetHeight })
+      }
+      onResize={(_, __, ref, ___, pos) => {
+        setLive({ w: ref.offsetWidth, h: ref.offsetHeight });
+        setSize({ width: ref.offsetWidth, height: ref.offsetHeight });
+        setPosition(pos);
+      }}
+      onResizeStop={() => setLive(null)}
       style={{ position: "relative" }}
       className="border-2 border-blue md:pb-30"
     >
@@ -22,26 +62,34 @@ export default function ResizableBox({
           {label}
         </span>
       )}
-      <div>{children}</div>
+      {moved && (
+        <button
+          type="button"
+          onClick={reset}
+          className="frame-control absolute -top-9 right-0 flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-frame px-2 py-1 text-[12px] font-medium transition-colors hover:border-blue hover:text-blue"
+        >
+          <LayoutIcon aria-hidden="true" className="h-3.5 w-3.5" />
+          Tidy up
+        </button>
+      )}
 
-      {/* Draggable corners */}
-      {["top-left", "top-right", "bottom-left", "bottom-right"].map(
-        (corner) => {
-          const position = {
-            "top-left": { top: -8, left: -8 },
-            "top-right": { top: -8, right: -8 },
-            "bottom-left": { bottom: -8, left: -8 },
-            "bottom-right": { bottom: -8, right: -8 },
-          }[corner];
+      <div className={size ? "h-full overflow-hidden" : undefined}>
+        {children}
+      </div>
 
-          return (
-            <div
-              key={corner}
-              className="absolute h-[15px] w-[15px] border-2 border-blue bg-background"
-              style={position}
-            ></div>
-          );
-        },
+      {CORNERS.map((position, i) => (
+        <div
+          key={i}
+          aria-hidden="true"
+          className="pointer-events-none absolute h-[15px] w-[15px] border-2 border-blue bg-background"
+          style={position}
+        />
+      ))}
+
+      {live && (
+        <span className="absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded bg-blue px-1.5 py-px text-[11px] font-medium whitespace-nowrap text-white tabular-nums">
+          {Math.round(live.w)} × {Math.round(live.h)}
+        </span>
       )}
     </Rnd>
   );

@@ -25,7 +25,11 @@ export default function Landing() {
     <div className="relative">
       {/* Hero Section */}
       <div className="relative mt-4 h-svh md:mt-16 md:h-fit">
-        <ResizableBox dragging={!isSmallScreen} label="Intro">
+        <ResizableBox
+          dragging={!isSmallScreen}
+          resizable={!isSmallScreen}
+          label="Intro"
+        >
           <div className="flex h-[80dvh] flex-col items-center justify-center p-2 transition-all duration-700 ease-in-out md:h-fit md:items-start">
             <div className="mt-4 -mb-[20px] ml-2 text-xl font-normal md:-mb-[30px]">
               Hello! My name is

@@ -32,6 +32,7 @@ export default function About() {
           width="100%"
           height={isSmallScreen ? vh * 0.6 : 350}
           dragging={false}
+          resizable={!isSmallScreen}
           label="Photos"
         >
           <DragCards />

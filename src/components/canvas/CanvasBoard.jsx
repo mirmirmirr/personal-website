@@ -1,26 +1,44 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  EnterFullScreenIcon,
-  ExitFullScreenIcon,
-  LayoutIcon,
-} from "@radix-ui/react-icons";
-import { cn } from "../../lib/classnames";
+  DndContext,
+  DragOverlay,
+  MeasuringStrategy,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { motion, useReducedMotion } from "motion/react";
+import { LayoutIcon } from "@radix-ui/react-icons";
 import Frame from "./Frame";
 import CommentPin from "./CommentPin";
+import Connector from "./Connector";
+import CanvasCard, { CardFace } from "./CanvasCard";
 import useElementWidth from "./useElementWidth";
+import { trackPointer } from "./gesture";
+import {
+  CardMouseSensor,
+  END_ID,
+  INTERACTIVE,
+  KeyboardSensor,
+  announcements,
+  cardCollision,
+  keyboardCodes,
+  keyboardStepper,
+  screenReaderInstructions,
+} from "./dnd";
 import {
   CANVAS_MIN_WIDTH,
   COLS,
   EXPANDED,
   GAP,
-  connectorPath,
+  SPRING,
   moveTo,
   pack,
+  resizeRect,
   snapSize,
   tierFor,
 } from "./layout";
 
-const INTERACTIVE = "a, button, [data-no-drag]";
 const WIDE_MIN_W = 560;
 
 /**
@@ -28,7 +46,10 @@ const WIDE_MIN_W = 560;
  * Cards always stay packed on the column grid, so the board stays readable
  * however it is rearranged, and "Tidy up" puts everything back.
  *
- * On narrow screens it is a plain stack and a tap opens a card.
+ * Dragging (mouse and keyboard, with screen reader announcements) is
+ * dnd-kit; resizing is our own pointer handling, since dnd-kit doesn't
+ * resize; motion animates cards into place. On narrow screens the board is a
+ * plain stack and a tap opens a card.
  */
 export default function CanvasBoard({
   label,
@@ -41,14 +62,20 @@ export default function CanvasBoard({
   const boardRef = useRef(null);
   const width = useElementWidth(boardRef);
   const canvas = width >= CANVAS_MIN_WIDTH;
+  const reduceMotion = useReducedMotion();
 
+  const byId = useMemo(
+    () => Object.fromEntries(items.map((i) => [i.id, i])),
+    [items],
+  );
   const defaultOrder = useMemo(() => items.map((i) => i.id), [items]);
+
   const [order, setOrder] = useState(defaultOrder);
   const [sizes, setSizes] = useState(defaults);
   const [selected, setSelected] = useState(null);
   const [hovered, setHovered] = useState(null);
-  const [drag, setDrag] = useState(null);
-  const [resizing, setResizing] = useState(null);
+  const [drag, setDrag] = useState(null); // { id, origin, delta }
+  const [resizing, setResizing] = useState(null); // { id, x, y, w, h }
   const [opened, setOpened] = useState(() => new Set());
 
   const layout = useMemo(
@@ -60,12 +87,58 @@ export default function CanvasBoard({
     [layout],
   );
 
-  // Gesture handlers run outside React's render cycle; give them the latest
-  // layout without re-binding listeners mid-gesture.
+  // dnd-kit and the resize handler run outside React's render cycle; give
+  // them the current order and layout through refs.
+  const orderRef = useRef(order);
   const layoutRef = useRef(layout);
+  const sizesRef = useRef(sizes);
+  const widthRef = useRef(width);
+  const keyboardTarget = useRef(null);
   useEffect(() => {
+    orderRef.current = order;
     layoutRef.current = layout;
-  }, [layout]);
+    sizesRef.current = sizes;
+    widthRef.current = width;
+  }, [order, layout, sizes, width]);
+  const commitOrder = (next) => {
+    orderRef.current = next;
+    setOrder(next);
+  };
+
+  const dnd = useMemo(() => {
+    const getOrder = () => orderRef.current;
+    const nameOf = (id) => getName(byId[id]);
+
+    // A keyboard step: reorder now, and return the screen position of the
+    // card's new spot so the lifted copy moves straight onto it.
+    const planMove = (activeId, targetId) => {
+      const next = moveTo(orderRef.current, activeId, targetId);
+      orderRef.current = next;
+      setOrder(next);
+      keyboardTarget.current = targetId;
+      const { rects } = pack(next, sizesRef.current, widthRef.current);
+      const spot = rects.find((r) => r.id === activeId);
+      const board = boardRef.current.getBoundingClientRect();
+      return { x: board.left + spot.x, y: board.top + spot.y };
+    };
+
+    return {
+      collision: cardCollision(getOrder, () => keyboardTarget.current),
+      stepper: keyboardStepper(getOrder, planMove),
+      accessibility: {
+        announcements: announcements(nameOf, getOrder),
+        screenReaderInstructions,
+      },
+    };
+  }, [byId, getName]);
+
+  const sensors = useSensors(
+    useSensor(CardMouseSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      keyboardCodes,
+      coordinateGetter: dnd.stepper,
+    }),
+  );
 
   const dirty =
     order.some((id, i) => id !== defaultOrder[i]) ||
@@ -90,7 +163,7 @@ export default function CanvasBoard({
   }, []);
 
   const tidyUp = () => {
-    setOrder(defaultOrder);
+    commitOrder(defaultOrder);
     setSizes(defaults);
     setSelected(null);
   };
@@ -110,95 +183,86 @@ export default function CanvasBoard({
     setSelected(id);
   };
 
-  const track = (onMove, onEnd) => {
-    const end = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
-      document.body.style.userSelect = "";
-      onEnd();
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
+  // --- Dragging (dnd-kit) ---------------------------------------------------
+
+  const orderAtDragStart = useRef(order);
+
+  const onDragStart = ({ active }) => {
+    orderAtDragStart.current = orderRef.current;
+    keyboardTarget.current = null;
+    setSelected(active.id);
+    setDrag({
+      id: active.id,
+      origin: rectOf[active.id],
+      delta: { x: 0, y: 0 },
+    });
   };
 
-  const startDrag = (e, id) => {
-    if (e.button !== 0 || e.target.closest(INTERACTIVE)) return;
-    const start = rectOf[id];
-    const sx = e.clientX;
-    const sy = e.clientY;
-    let moved = false;
-    let lastSwap = null;
+  const onDragMove = ({ delta }) => setDrag((d) => (d ? { ...d, delta } : d));
 
-    track(
-      (ev) => {
-        const dx = ev.clientX - sx;
-        const dy = ev.clientY - sy;
-        if (!moved) {
-          if (Math.hypot(dx, dy) < 4) return;
-          moved = true;
-          document.body.style.userSelect = "none";
-          window.getSelection()?.removeAllRanges();
-          setSelected(id);
-        }
-        setDrag({ id, x: start.x + dx, y: start.y + dy });
-
-        // Reorder as the pointer passes over another card. Remember the last
-        // swap so a card of a different size can't flip back and forth.
-        const board = boardRef.current.getBoundingClientRect();
-        const px = ev.clientX - board.left;
-        const py = ev.clientY - board.top;
-        const hit = layoutRef.current.rects.find(
-          (r) =>
-            r.id !== id &&
-            px >= r.x &&
-            px <= r.x + r.w &&
-            py >= r.y &&
-            py <= r.y + r.h,
-        );
-        if (!hit) {
-          lastSwap = null;
-        } else if (hit.id !== lastSwap) {
-          lastSwap = hit.id;
-          setOrder((o) => moveTo(o, id, hit.id));
-        }
-      },
-      () => {
-        if (moved) setDrag(null);
-        else setSelected(id);
-      },
+  const onDragOver = ({ active, over, activatorEvent }) => {
+    // Keyboard steps reorder in planMove; this is for the pointer.
+    if (!over || activatorEvent instanceof KeyboardEvent) return;
+    const current = orderRef.current;
+    commitOrder(
+      over.id === END_ID
+        ? [...current.filter((id) => id !== active.id), active.id]
+        : moveTo(current, active.id, over.id),
     );
   };
 
-  const startResize = (e, id, corner) => {
+  const onDragCancel = () => {
+    commitOrder(orderAtDragStart.current);
+    setDrag(null);
+  };
+
+  // --- Resizing (our own pointer handling) ----------------------------------
+
+  // The card follows the pointer freely while a dashed outline shows the
+  // snapped size and spot it will settle into on release.
+  const startResize = (e, id, corner, cursor) => {
     e.stopPropagation();
     e.preventDefault();
     const start = rectOf[id];
-    const sx = e.clientX;
-    const sy = e.clientY;
-    const xDir = corner.endsWith("right") ? 1 : -1;
-    const yDir = corner.startsWith("bottom") ? 1 : -1;
     setSelected(id);
-    setResizing(id);
-    document.body.style.userSelect = "none";
+    setResizing({ id, ...start });
 
-    track(
-      (ev) => {
-        const next = snapSize(
-          start.w + xDir * (ev.clientX - sx),
-          start.h + yDir * (ev.clientY - sy),
-          layoutRef.current.colW,
-        );
+    trackPointer(e, {
+      cursor,
+      autoScroll: true,
+      onMove: (dx, dy) => {
+        const { colW } = layoutRef.current;
+        const free = resizeRect(start, corner, dx, dy, width, colW);
+        setResizing({ id, ...free });
+        const next = snapSize(free.w, free.h, colW);
         setSizes((s) =>
           s[id].span === next.span && s[id].h === next.h
             ? s
             : { ...s, [id]: next },
         );
       },
-      () => setResizing(null),
-    );
+      onEnd: () => setResizing(null),
+    });
   };
+
+  // --- Rendering ------------------------------------------------------------
+
+  // Where a card is drawn right now, in board coordinates.
+  const drawnRect = (id) => {
+    if (drag?.id === id && drag.origin) {
+      return {
+        ...drag.origin,
+        x: drag.origin.x + drag.delta.x,
+        y: drag.origin.y + drag.delta.y,
+      };
+    }
+    if (resizing?.id === id) return resizing;
+    return rectOf[id];
+  };
+
+  const boardHeight = layout
+    ? Math.max(layout.height, resizing ? resizing.y + resizing.h : 0)
+    : undefined;
 
   const toggleOpened = (id) =>
     setOpened((prev) => {
@@ -207,13 +271,6 @@ export default function CanvasBoard({
       else next.add(id);
       return next;
     });
-
-  const displayRect = (id) =>
-    drag?.id === id ? { ...rectOf[id], x: drag.x, y: drag.y } : rectOf[id];
-
-  const boardHeight = layout
-    ? Math.max(layout.height, drag ? drag.y + rectOf[drag.id].h : 0)
-    : undefined;
 
   const actions = !width ? null : canvas ? (
     dirty ? (
@@ -234,120 +291,110 @@ export default function CanvasBoard({
     <p className="text-[12px] text-muted">Tap a card to read more</p>
   );
 
+  const activeSlot = drag && rectOf[drag.id];
+  const resizeSlot = resizing && rectOf[resizing.id];
+
   return (
     <Frame label={label} actions={actions}>
-      <div
+      <motion.div
         ref={boardRef}
-        className={cn(
-          "relative",
-          !drag && !resizing && "transition-[height] duration-300 ease-out",
-        )}
-        style={{ height: boardHeight }}
+        className="relative"
+        initial={false}
+        animate={{ height: canvas ? boardHeight : "auto" }}
+        transition={resizing || reduceMotion ? { duration: 0 } : SPRING}
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) setSelected(null);
         }}
       >
-        {canvas && (drag || resizing) && <LayoutGrid colW={layout.colW} />}
+        {canvas && (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={dnd.collision}
+            measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+            accessibility={dnd.accessibility}
+            onDragStart={onDragStart}
+            onDragMove={onDragMove}
+            onDragOver={onDragOver}
+            onDragEnd={() => setDrag(null)}
+            onDragCancel={onDragCancel}
+          >
+            {(drag || resizing) && <LayoutGrid colW={layout.colW} />}
 
-        {canvas &&
-          items.map((item) => {
-            const { id } = item;
-            const r = rectOf[id];
-            const pos = displayRect(id);
-            const isDragging = drag?.id === id;
-            const isSelected = selected === id;
-            const tier = tierFor(r.w, r.h);
+            {resizeSlot && (
+              <div
+                aria-hidden="true"
+                className="absolute top-0 left-0 rounded-xl border-2 border-dashed border-blue/50 bg-blue/5"
+                style={{
+                  transform: `translate(${resizeSlot.x}px, ${resizeSlot.y}px)`,
+                  width: resizeSlot.w,
+                  height: resizeSlot.h,
+                }}
+              />
+            )}
 
-            return (
-              <div key={id} className="contents">
-                {isDragging && (
-                  <div
-                    aria-hidden="true"
-                    className="absolute top-0 left-0 rounded-xl border-2 border-dashed border-blue/50 bg-blue/5 transition-transform duration-300 ease-out"
-                    style={{
-                      transform: `translate(${r.x}px, ${r.y}px)`,
-                      width: r.w,
-                      height: r.h,
-                    }}
-                  />
+            {items.map((item) => {
+              const { id } = item;
+              const slot = rectOf[id];
+              return (
+                <CanvasCard
+                  key={id}
+                  item={item}
+                  name={getName(item)}
+                  rect={resizing?.id === id ? resizing : slot}
+                  slot={slot}
+                  tier={tierFor(slot.w, slot.h)}
+                  wide={slot.w >= WIDE_MIN_W}
+                  selected={selected === id}
+                  free={resizing?.id === id}
+                  reduceMotion={reduceMotion}
+                  renderContent={renderContent}
+                  onSelect={() => setSelected(id)}
+                  onToggleExpand={() => toggleExpand(id)}
+                  onResizeStart={(e, corner, cursor) =>
+                    startResize(e, id, corner, cursor)
+                  }
+                  onHover={(on) =>
+                    setHovered((h) => (on ? id : h === id ? null : h))
+                  }
+                />
+              );
+            })}
+
+            <EndZone />
+
+            {connectors.map((c) => (
+              <Connector
+                key={`${c.from}-${c.to}`}
+                from={drawnRect(c.from)}
+                to={drawnRect(c.to)}
+                label={c.label}
+                visible={[hovered, selected].some(
+                  (id) => id === c.from || id === c.to,
                 )}
-                <div
-                  role="group"
-                  aria-label={getName(item)}
-                  tabIndex={0}
-                  onPointerDown={(e) => startDrag(e, id)}
-                  onDoubleClick={(e) => {
-                    if (!e.target.closest(INTERACTIVE)) toggleExpand(id);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.target !== e.currentTarget) return;
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      toggleExpand(id);
-                    }
-                  }}
-                  onMouseEnter={() => setHovered(id)}
-                  onMouseLeave={() => setHovered((h) => (h === id ? null : h))}
-                  className={cn(
-                    "group/card absolute top-0 left-0 outline-none",
-                    isDragging
-                      ? "z-40 cursor-grabbing"
-                      : "cursor-grab active:cursor-grabbing",
-                    !isDragging &&
-                      resizing !== id &&
-                      "transition-[transform,width,height] duration-300 ease-out motion-reduce:transition-none",
-                    !isDragging && (isSelected ? "z-30" : "z-10"),
-                  )}
-                  style={{
-                    transform: `translate(${pos.x}px, ${pos.y}px)`,
-                    width: r.w,
-                    height: r.h,
-                  }}
-                >
-                  <div
-                    className={cn(
-                      "h-full w-full overflow-hidden rounded-xl border-2 bg-card transition-[border-color,box-shadow]",
-                      isSelected
-                        ? "border-blue"
-                        : "border-line group-hover/card:border-blue/60 group-focus-visible/card:border-blue",
-                      isDragging && "shadow-xl shadow-black/10",
-                    )}
-                  >
-                    {renderContent(item, {
-                      tier,
-                      wide: r.w >= WIDE_MIN_W,
-                      stacked: false,
-                    })}
-                  </div>
-                  {item.note && (
-                    <CommentPin text={item.note} className="-top-3.5 right-6" />
-                  )}
-                  {isSelected && !isDragging && (
-                    <SelectionChrome
-                      w={r.w}
-                      h={r.h}
-                      expanded={tier === "expanded"}
-                      onResizeStart={(e, corner) => startResize(e, id, corner)}
-                      onToggle={() => toggleExpand(id)}
-                    />
-                  )}
-                </div>
-              </div>
-            );
-          })}
+              />
+            ))}
 
-        {canvas &&
-          connectors.map((c) => (
-            <Connector
-              key={`${c.from}-${c.to}`}
-              from={displayRect(c.from)}
-              to={displayRect(c.to)}
-              label={c.label}
-              visible={[hovered, selected].some(
-                (id) => id === c.from || id === c.to,
+            <DragOverlay
+              dropAnimation={
+                reduceMotion
+                  ? null
+                  : { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+              }
+            >
+              {activeSlot && (
+                <div className="h-full w-full cursor-grabbing">
+                  <CardFace
+                    item={byId[drag.id]}
+                    tier={tierFor(activeSlot.w, activeSlot.h)}
+                    wide={activeSlot.w >= WIDE_MIN_W}
+                    lifted
+                    renderContent={renderContent}
+                  />
+                </div>
               )}
-            />
-          ))}
+            </DragOverlay>
+          </DndContext>
+        )}
 
         {!canvas && width > 0 && (
           <div className="flex flex-col gap-4">
@@ -372,20 +419,14 @@ export default function CanvasBoard({
                   }}
                   className="group/card relative cursor-pointer outline-none"
                 >
-                  <div
-                    className={cn(
-                      "overflow-hidden rounded-xl border-2 bg-card transition-colors",
-                      open
-                        ? "border-blue"
-                        : "border-line group-focus-visible/card:border-blue",
-                    )}
-                  >
-                    {renderContent(item, {
-                      tier: open ? "expanded" : "medium",
-                      wide: false,
-                      stacked: true,
-                    })}
-                  </div>
+                  <CardFace
+                    item={item}
+                    tier={open ? "expanded" : "medium"}
+                    wide={false}
+                    selected={open}
+                    stacked
+                    renderContent={renderContent}
+                  />
                   {item.note && (
                     <CommentPin text={item.note} className="-top-3.5 right-6" />
                   )}
@@ -394,56 +435,16 @@ export default function CanvasBoard({
             })}
           </div>
         )}
-      </div>
+      </motion.div>
     </Frame>
   );
 }
 
-const CORNERS = [
-  ["top-left", "-top-[7px] -left-[7px] cursor-nwse-resize"],
-  ["top-right", "-top-[7px] -right-[7px] cursor-nesw-resize"],
-  ["bottom-left", "-bottom-[7px] -left-[7px] cursor-nesw-resize"],
-  ["bottom-right", "-bottom-[7px] -right-[7px] cursor-nwse-resize"],
-];
-
-function SelectionChrome({ w, h, expanded, onResizeStart, onToggle }) {
-  return (
-    <>
-      {CORNERS.map(([corner, position]) => (
-        <div
-          key={corner}
-          data-no-drag
-          aria-hidden="true"
-          onPointerDown={(e) => onResizeStart(e, corner)}
-          className={cn(
-            "absolute z-10 h-3.5 w-3.5 touch-none border-2 border-blue bg-frame",
-            position,
-          )}
-        />
-      ))}
-      <div
-        data-no-drag
-        onPointerDown={(e) => e.stopPropagation()}
-        className="absolute top-full left-1/2 z-10 mt-2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap"
-      >
-        <span className="rounded bg-blue px-1.5 py-px text-[11px] font-medium text-white tabular-nums">
-          {Math.round(w)} × {h}
-        </span>
-        <button
-          type="button"
-          onClick={onToggle}
-          className="flex cursor-pointer items-center gap-1 rounded border border-line bg-frame px-1.5 py-px text-[11px] transition-colors hover:border-blue hover:text-blue"
-        >
-          {expanded ? (
-            <ExitFullScreenIcon aria-hidden="true" className="h-3 w-3" />
-          ) : (
-            <EnterFullScreenIcon aria-hidden="true" className="h-3 w-3" />
-          )}
-          {expanded ? "Collapse" : "Expand"}
-        </button>
-      </div>
-    </>
-  );
+// An invisible drop target for "past the last card"; the collision check
+// decides when the pointer is there.
+function EndZone() {
+  const { setNodeRef } = useDroppable({ id: END_ID });
+  return <div ref={setNodeRef} aria-hidden="true" className="hidden" />;
 }
 
 // Column guides shown while dragging or resizing, like a Figma layout grid.
@@ -461,62 +462,6 @@ function LayoutGrid({ colW }) {
           style={{ width: colW }}
         />
       ))}
-    </div>
-  );
-}
-
-// A prototype-style noodle between two cards. Like Figma, it only shows
-// while one of its ends is hovered or selected.
-function Connector({ from, to, label, visible }) {
-  const markerId = useId().replace(/:/g, "");
-  const { d, start, mid } = connectorPath(from, to);
-
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "pointer-events-none absolute inset-0 z-50 transition-opacity duration-200",
-        visible ? "opacity-100" : "opacity-0",
-      )}
-    >
-      <svg className="absolute inset-0 h-full w-full overflow-visible">
-        <defs>
-          <marker
-            id={markerId}
-            viewBox="0 0 10 10"
-            refX="8"
-            refY="5"
-            markerWidth="7"
-            markerHeight="7"
-            orient="auto-start-reverse"
-          >
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-blue)" />
-          </marker>
-        </defs>
-        <path
-          d={d}
-          fill="none"
-          stroke="var(--color-blue)"
-          strokeWidth="2"
-          markerEnd={`url(#${markerId})`}
-        />
-        <circle
-          cx={start[0]}
-          cy={start[1]}
-          r="4"
-          fill="var(--color-blue)"
-          stroke="var(--frame)"
-          strokeWidth="2"
-        />
-      </svg>
-      {label && (
-        <span
-          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue px-2 py-0.5 text-[11px] font-medium text-white"
-          style={{ left: mid[0], top: mid[1] }}
-        >
-          {label}
-        </span>
-      )}
     </div>
   );
 }

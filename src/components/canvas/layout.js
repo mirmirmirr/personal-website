@@ -9,6 +9,9 @@ export const MIN_SPAN = 2;
 export const MIN_H = 160;
 export const MAX_H = 640;
 
+// How cards move into new spots: quick, with a hint of settle.
+export const SPRING = { type: "spring", duration: 0.4, bounce: 0.12 };
+
 // Narrower than this, a board drops the grid and becomes a plain stack.
 export const CANVAS_MIN_WIDTH = 680;
 
@@ -59,6 +62,32 @@ export function snapSize(wPx, hPx, colW) {
   return {
     span: clamp(span, MIN_SPAN, COLS),
     h: clamp(Math.round(hPx / SNAP) * SNAP, MIN_H, MAX_H),
+  };
+}
+
+/**
+ * The free (unsnapped) rect of a card being resized from `corner`: the
+ * opposite corner stays put and the dragged one follows the pointer, kept
+ * within the board and the size limits.
+ */
+export function resizeRect(start, corner, dx, dy, boardW, colW) {
+  const minW = MIN_SPAN * colW + (MIN_SPAN - 1) * GAP;
+  const fromLeft = corner.endsWith("left");
+  const fromTop = corner.startsWith("top");
+
+  const right = start.x + start.w;
+  const maxW = fromLeft ? right : boardW - start.x;
+  const w = clamp(start.w + (fromLeft ? -dx : dx), minW, maxW);
+
+  const bottom = start.y + start.h;
+  const maxH = fromTop ? Math.min(MAX_H, bottom) : MAX_H;
+  const h = clamp(start.h + (fromTop ? -dy : dy), MIN_H, maxH);
+
+  return {
+    x: fromLeft ? right - w : start.x,
+    y: fromTop ? bottom - h : start.y,
+    w,
+    h,
   };
 }
 

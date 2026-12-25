@@ -1,62 +1,68 @@
+import { useEffect, useState } from "react";
 import ResizableBox from "../components/ResizeableBox";
-import DragCards from "../components/cards/DragCards";
+import Frame from "../components/canvas/Frame";
+import Inspector from "../components/about/Inspector";
+import Polaroids from "../components/about/Polaroids";
+import StoryFlow from "../components/about/StoryFlow";
+import {
+  interests,
+  intro,
+  photos,
+  properties,
+  resume,
+  story,
+} from "../resources/about";
 
+/**
+ * About Miranda, laid out like a design file: her headshot selected with
+ * its properties beside it, a board of photos to push around and her story
+ * as a prototype flow. The words live in resources/about.js.
+ */
 export default function About() {
-  const vh = window.innerHeight;
-  const isSmallScreen = window.innerWidth < 640;
+  const isSmallScreen = useIsSmallScreen();
 
   return (
-    <div className="flex w-full flex-col justify-center transition-all duration-700 ease-in-out">
-      <div className="flex flex-col items-center justify-center gap-4 p-2 md:p-16">
-        <img
-          src="/pictures/headshot_circle.png"
-          alt="Miranda Headshot 2024"
-          className="h-full w-36 object-cover"
-          fetchPriority="high"
-        />
-        <h1 className="font-hand text-[48px]">mirmirmirr</h1>
-        <p className="max-w-[72ch] text-center">
-          Hi! I&apos;m Miranda, a software engineer at Bloomberg and I graduated
-          from Rensselaer Polytechnic Institute in May 2026 with a dual degree
-          in Computer Science and Information Technology & Web Sciences. My
-          passion for technology started when I became the go-to &apos;tech
-          person&apos; in my family — I spent hours troubleshooting phone and
-          computer issues and teaching my grandpa easier ways to use his phone.
-          At the end of high school, my sister inspired me to choose computer
-          science as my major, and I&apos;ve been loving it ever since.
-        </p>
-      </div>
+    <div className="mt-4 flex flex-col gap-16 md:mt-16 md:gap-24">
+      <Inspector
+        intro={intro}
+        properties={properties}
+        interests={interests}
+        resume={resume}
+      />
 
-      <div className="my-8 flex w-full items-center justify-center md:my-0">
+      {/* The resizable frame is positioned, so it needs a box in the flow. */}
+      <div>
         <ResizableBox
           width="100%"
-          height={isSmallScreen ? vh * 0.6 : 350}
+          height={isSmallScreen ? 560 : 400}
           dragging={false}
           resizable={!isSmallScreen}
           label="Photos"
-          className="md:pb-30"
+          className="bg-frame"
         >
-          <DragCards />
+          <Polaroids photos={photos} />
         </ResizableBox>
       </div>
 
-      <div className="my-8 mt-0 flex flex-col items-center justify-center gap-4 p-2 text-center md:my-0 md:p-16">
-        <p className="max-w-[72ch]">
-          I love solving programming problems and finding ways to use technology
-          to make life simpler. I especially love working on projects that sit
-          at the intersection of development and design—creating experiences
-          that are not only visually appealing but also optimized for
-          performance and usability. Fascinated by the endless possibilities of
-          technology, I am always looking for new ways to learn and grow!
-        </p>
-      </div>
-
-      <button
-        className="mx-auto rounded-[15px] bg-lavender/30 px-6 py-2 hover:bg-accent hover:text-on-accent dark:bg-accent/25"
-        onClick={() => window.open("/MirandaZheng_Resume.pdf", "_blank")}
-      >
-        Get my resume!
-      </button>
+      <Frame label="How I got here">
+        <div className="p-2 md:p-4">
+          <StoryFlow steps={story} />
+        </div>
+      </Frame>
     </div>
   );
+}
+
+function useIsSmallScreen() {
+  const query = "(max-width: 639px)";
+  const [small, setSmall] = useState(() => window.matchMedia(query).matches);
+
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const onChange = () => setSmall(list.matches);
+    list.addEventListener("change", onChange);
+    return () => list.removeEventListener("change", onChange);
+  }, []);
+
+  return small;
 }

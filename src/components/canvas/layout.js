@@ -58,6 +58,54 @@ export function pack(order, sizes, width) {
   return { rects, height: Math.max(0, Math.max(...tops) - GAP), colW };
 }
 
+/**
+ * Expand `id` and fold the other cards in its row into the columns it
+ * leaves, stacked one above the other, so the row stays full instead of
+ * leaving a gap. The cards fold in on whichever side the expanded card
+ * isn't: to its right if it starts the row, otherwise to its left.
+ * Returns the order and sizes to pack; nothing is stored, so expanding
+ * another card puts this row back as it was.
+ */
+export function expandInRow(order, sizes, width, id) {
+  const base = sizes[id];
+  const span = Math.min(COLS, Math.max(base.span, EXPANDED.span));
+  const h = clamp(Math.max(base.h, EXPANDED.h), MIN_H, MAX_H);
+  const free = COLS - span;
+
+  const { rects } = pack(order, sizes, width);
+  const own = rects.find((r) => r.id === id);
+  const row = rects
+    .filter((r) => Math.abs(r.y - own.y) < 1)
+    .sort((a, b) => a.x - b.x);
+  const mates = row.filter((r) => r.id !== id).map((r) => r.id);
+
+  // A card that already fills the row has nothing to fold in beside it.
+  if (!mates.length || free < MIN_SPAN) {
+    return { order, sizes: { ...sizes, [id]: { span, h } } };
+  }
+
+  // The folded cards split the expanded card's height between them, and the
+  // expanded card matches their total exactly so the next row lines up.
+  const n = mates.length;
+  const mateH = Math.max(
+    MIN_H,
+    Math.floor((h - GAP * (n - 1)) / n / SNAP) * SNAP,
+  );
+  const fullH = Math.min(MAX_H, n * mateH + GAP * (n - 1));
+
+  const next = { ...sizes, [id]: { span, h: fullH } };
+  for (const m of mates) next[m] = { span: free, h: mateH };
+
+  // The packer fills the leftmost highest spot, so the expanded card goes
+  // first to sit on the left, or second (after one folded card) to sit on
+  // the right with the rest stacking under that first one.
+  const rest = order.filter((o) => o !== id);
+  const at = rest.indexOf(mates[0]) + (row[0].id === id ? 0 : 1);
+  rest.splice(at, 0, id);
+
+  return { order: rest, sizes: next };
+}
+
 /** Convert a raw pixel size from a resize gesture into a snapped card size. */
 export function snapSize(wPx, hPx, colW) {
   const span = Math.round((wPx + GAP) / (colW + GAP));

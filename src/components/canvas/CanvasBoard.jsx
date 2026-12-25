@@ -29,10 +29,10 @@ import {
 import {
   CANVAS_MIN_WIDTH,
   COLS,
-  EXPANDED,
   FRAME_PADDING,
   GAP,
   SPRING,
+  expandInRow,
   moveTo,
   pack,
   resizeRect,
@@ -78,10 +78,21 @@ export default function CanvasBoard({
   const [drag, setDrag] = useState(null); // { id, origin, delta }
   const [resizing, setResizing] = useState(null); // { id, x, y, w, h }
   const [opened, setOpened] = useState(() => new Set());
+  // The one card expanded on this board. Its row-mates fold in beside it;
+  // that's worked out at pack time, so `order` and `sizes` stay as they
+  // were and expanding another card restores the first one's row.
+  const [expanded, setExpanded] = useState(null);
 
+  const arranged = useMemo(
+    () =>
+      canvas && expanded != null
+        ? expandInRow(order, sizes, width, expanded)
+        : { order, sizes },
+    [canvas, expanded, order, sizes, width],
+  );
   const layout = useMemo(
-    () => (canvas ? pack(order, sizes, width) : null),
-    [canvas, order, sizes, width],
+    () => (canvas ? pack(arranged.order, arranged.sizes, width) : null),
+    [canvas, arranged, width],
   );
   const rectOf = useMemo(
     () => Object.fromEntries((layout?.rects ?? []).map((r) => [r.id, r])),
@@ -142,6 +153,7 @@ export default function CanvasBoard({
   );
 
   const dirty =
+    expanded != null ||
     order.some((id, i) => id !== defaultOrder[i]) ||
     defaultOrder.some(
       (id) =>
@@ -166,22 +178,32 @@ export default function CanvasBoard({
   const tidyUp = () => {
     commitOrder(defaultOrder);
     setSizes(defaults);
+    setExpanded(null);
     setSelected(null);
   };
 
+  // Expanding a card collapses whichever one was expanded before.
   const toggleExpand = (id) => {
     const r = rectOf[id];
-    const isExpanded = r && tierFor(r.w, r.h) === "expanded";
-    setSizes((s) => ({
-      ...s,
-      [id]: isExpanded
-        ? defaults[id]
-        : {
-            span: Math.max(s[id].span, EXPANDED.span),
-            h: Math.max(s[id].h, EXPANDED.h),
-          },
-    }));
+    if (expanded === id) {
+      setExpanded(null);
+    } else if (r && tierFor(r.w, r.h) === "expanded") {
+      // Made big by hand (or kept from an earlier expand): back to default.
+      setSizes((s) => ({ ...s, [id]: defaults[id] }));
+    } else {
+      setExpanded(id);
+    }
     setSelected(id);
+  };
+
+  // Before a drag or resize, make the folded row the real layout, so the
+  // gesture starts from exactly what's on screen and edits it directly.
+  const settleExpanded = () => {
+    if (expanded == null) return;
+    commitOrder(arranged.order);
+    sizesRef.current = arranged.sizes;
+    setSizes(arranged.sizes);
+    setExpanded(null);
   };
 
   // --- Dragging (dnd-kit) ---------------------------------------------------
@@ -189,6 +211,7 @@ export default function CanvasBoard({
   const orderAtDragStart = useRef(order);
 
   const onDragStart = ({ active }) => {
+    settleExpanded();
     orderAtDragStart.current = orderRef.current;
     keyboardTarget.current = null;
     setSelected(active.id);
@@ -225,6 +248,7 @@ export default function CanvasBoard({
     e.stopPropagation();
     e.preventDefault();
     const start = rectOf[id];
+    settleExpanded();
     setSelected(id);
     setResizing({ id, ...start });
 

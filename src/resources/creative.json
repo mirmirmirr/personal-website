@@ -121,6 +121,18 @@
           "title": "Lawganma",
           "width": 2000,
           "height": 2560
+        },
+        {
+          "src": "/art/amn_post_cover.png",
+          "title": "AMN Eboard Cover Design",
+          "width": 1440,
+          "height": 1920
+        },
+        {
+          "src": "/art/warmer_and_warmer.png",
+          "title": "Warmer & Warmer: Global Warming Timeline",
+          "width": 1682,
+          "height": 2600
         }
       ]
     },

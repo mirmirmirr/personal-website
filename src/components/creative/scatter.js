@@ -202,6 +202,108 @@ export function scatter(groups) {
   return { groups: out, bounds };
 }
 
+/**
+ * The other way to lay the work out: every piece shuffled in together and
+ * spread loosely around the intro with room between them, as the page was
+ * before it had groups. The shuffle is seeded by each image's path, so it's
+ * the same on every visit, and each piece keeps the tilt it has in its pile.
+ *
+ * Returns the same shape as `scatter`, each group now spread across the
+ * whole desk, with `mixed: true` so the canvas leaves out the group names.
+ */
+export function mix(groups) {
+  const all = groups.flatMap((group) =>
+    group.items.map((item) => {
+      const kind = group.kind;
+      const rand = random(hash(item.src));
+      // Drawn in the same order as in a pile, so the tilt comes out the same.
+      rand(); // a pile's slack
+      const start = rand() * Math.PI * 2;
+      const rotate = between(rand, -TILT[kind], TILT[kind]);
+      const size = sizeOf(item, kind);
+      // Its own stream for the spacing and the shuffle.
+      const mixRand = random(hash(`mix:${item.src}`));
+      return {
+        item,
+        group: group.id,
+        kind,
+        start,
+        rotate,
+        order: mixRand(),
+        gap: between(mixRand, 36, 90),
+        ...size,
+        ...footprint(kind, size.w, size.h),
+      };
+    }),
+  );
+  all.sort((a, b) => a.order - b.order);
+
+  // The intro sits in the middle with a little room around it.
+  const ROOM = 50;
+  const placed = [
+    {
+      rect: {
+        x: -INTRO.width / 2 - ROOM,
+        y: -INTRO.height / 2 - ROOM,
+        w: INTRO.width + ROOM * 2,
+        h: INTRO.height + ROOM * 2,
+      },
+    },
+  ];
+  for (const s of all) {
+    let spot = null;
+    for (let step = 0; step < 6000 && !spot; step++) {
+      const theta = s.start + step * 0.3;
+      const r = step * 2.6;
+      const cx = Math.cos(theta) * r * 1.5;
+      const cy = Math.sin(theta) * r;
+      const rect = { x: cx - s.fw / 2, y: cy - s.fh / 2, w: s.fw, h: s.fh };
+      if (placed.every((p) => !collides(rect, p.rect, -s.gap))) spot = rect;
+    }
+    placed.push({ ...s, rect: spot });
+  }
+  const pieces = placed.slice(1);
+
+  const out = groups
+    .filter((g) => g.items.length)
+    .map((g) => {
+      const own = pieces.filter((p) => p.group === g.id);
+      const x = Math.min(...own.map((p) => p.rect.x));
+      const y = Math.min(...own.map((p) => p.rect.y));
+      return {
+        ...g,
+        mixed: true,
+        x,
+        y,
+        width: Math.max(...own.map((p) => p.rect.x + p.rect.w)) - x,
+        height: Math.max(...own.map((p) => p.rect.y + p.rect.h)) - y,
+        pieces: own.map((p) => ({
+          ...p.item,
+          kind: p.kind,
+          x: p.rect.x,
+          y: p.rect.y,
+          w: p.w,
+          h: p.h,
+          rotate: p.rotate,
+        })),
+      };
+    });
+
+  const xs = [-INTRO.width / 2, INTRO.width / 2];
+  const ys = [-INTRO.height / 2, INTRO.height / 2];
+  pieces.forEach(({ rect }) => {
+    xs.push(rect.x, rect.x + rect.w);
+    ys.push(rect.y, rect.y + rect.h);
+  });
+  const bounds = {
+    x: Math.min(...xs),
+    y: Math.min(...ys),
+    width: Math.max(...xs) - Math.min(...xs),
+    height: Math.max(...ys) - Math.min(...ys),
+  };
+  return { groups: out, bounds };
+}
+
 function shift(g, dx, dy) {
   g.x += dx;
   g.y += dy;

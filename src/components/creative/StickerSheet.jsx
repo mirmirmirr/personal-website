@@ -5,8 +5,8 @@ import { presetFor } from "./stickerPresets";
 import { stickerize } from "./stickerize";
 import { useZoom, viewport } from "./viewport";
 
-// Room around the group for stickers to be tossed into.
-const MARGIN = 140;
+// How far past the work stickers can be tossed, all the way round.
+const MARGIN = 1200;
 // Each live sticker is its own WebGL context, and browsers only allow about
 // sixteen on a page, so past this many the rest stay flat pictures.
 const MAX_LIVE = 12;
@@ -17,21 +17,30 @@ let live = 0;
 
 /**
  * A group of die-cut stickers. Each starts as a flat picture and comes to
- * life (peels on hover, can be picked up and thrown around the group, and
- * looks and moves like its preset from stickerPresets.js) once it is on
+ * life (peels on hover, can be picked up and thrown anywhere on the desk,
+ * even onto other pieces, and looks and moves like its preset from
+ * stickerPresets.js) once it is on
  * screen and the view is close enough to see it. A click without a drag opens it large.
  */
-export default function StickerSheet({ group, delay, onOpen, onFocusPiece }) {
+export default function StickerSheet({
+  group,
+  area,
+  delay,
+  onOpen,
+  onFocusPiece,
+}) {
+  // The whole desk and well past it, so a sticker can go anywhere.
   const zone = {
-    x: group.x - MARGIN,
-    y: group.y - MARGIN,
-    width: group.width + MARGIN * 2,
-    height: group.height + MARGIN * 2,
+    x: area.x - MARGIN,
+    y: area.y - MARGIN,
+    width: area.width + MARGIN * 2,
+    height: area.height + MARGIN * 2,
   };
 
   return (
     <div
-      className="pointer-events-none absolute"
+      // Above the other pieces, so a sticker can be stuck onto one.
+      className="pointer-events-none absolute z-10"
       style={{
         left: zone.x,
         top: zone.y,
@@ -73,6 +82,14 @@ function Sticker({ piece, zone, delay, onOpen, onFocus }) {
       cancelled = true;
     };
   }, [piece.src]);
+
+  // Give its place back when it goes, e.g. when the layout is switched.
+  useEffect(() => {
+    if (!isLive) return undefined;
+    return () => {
+      live -= 1;
+    };
+  }, [isLive]);
 
   // Come to life the first time it's on screen and close enough, and then
   // stay alive so anywhere it's been thrown is kept.

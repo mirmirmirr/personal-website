@@ -8,10 +8,11 @@ import {
 } from "react";
 import { useReducedMotion } from "motion/react";
 import { stopAnimation, viewport } from "./viewport";
-import { INTRO, LABEL_SPACE, scatter } from "./scatter";
+import { INTRO, LABEL_SPACE, mix, scatter } from "./scatter";
 import Piece from "./Piece";
 import StickerSheet from "./StickerSheet";
 import Lightbox from "./Lightbox";
+import LayoutSwitch from "./LayoutSwitch";
 
 const DRAG_THRESHOLD = 5; // px a press can wander and still be a click
 const DOT_GAP = 28; // the dot grid's spacing at 100%
@@ -23,6 +24,10 @@ const DOT_GAP = 28; // the dot grid's spacing at 100%
  *
  * Keyboard: Tab moves between pieces (the view follows), arrow keys pan,
  * + and - zoom, 0 goes to 100% and Shift+1 fits everything.
+ *
+ * A switch in the corner lays the work out either organized, a pile per
+ * group, or mixed, everything shuffled together and spread apart. The
+ * page starts mixed, and the choice is remembered for the next visit.
  */
 export default function CreativeCanvas({ groups, intro }) {
   const rootRef = useRef(null);
@@ -30,7 +35,20 @@ export default function CreativeCanvas({ groups, intro }) {
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(null);
 
-  const { groups: laid, bounds } = useMemo(() => scatter(groups), [groups]);
+  const [layout, setLayout] = useState(readLayout);
+  const changeLayout = (next) => {
+    setLayout(next);
+    try {
+      localStorage.setItem(LAYOUT_KEY, next);
+    } catch {
+      // private browsing and the like: just don't remember it
+    }
+  };
+
+  const { groups: laid, bounds } = useMemo(
+    () => (layout === "mixed" ? mix(groups) : scatter(groups)),
+    [groups, layout],
+  );
   const pieces = useMemo(() => laid.flatMap((g) => g.pieces), [laid]);
 
   // Paint the view: move and scale the world, and the dot grid with it.
@@ -249,12 +267,14 @@ export default function CreativeCanvas({ groups, intro }) {
           {intro}
         </div>
 
+        {/* Keyed by the layout, so switching deals the pieces out afresh. */}
         {laid.map((g) => (
-          <section key={g.id} aria-label={g.label}>
-            <GroupLabel group={g} />
+          <section key={`${layout}:${g.id}`} aria-label={g.label}>
+            {!g.mixed && <GroupLabel group={g} />}
             {g.kind === "sticker" ? (
               <StickerSheet
                 group={g}
+                area={bounds}
                 delay={delayFor}
                 onOpen={setOpen}
                 onFocusPiece={onFocusPiece}
@@ -274,9 +294,23 @@ export default function CreativeCanvas({ groups, intro }) {
         ))}
       </div>
 
+      <LayoutSwitch value={layout} onChange={changeLayout} />
+
       <Lightbox piece={open} onClose={() => setOpen(null)} onStep={step} />
     </div>
   );
+}
+
+const LAYOUT_KEY = "creative-layout";
+
+function readLayout() {
+  try {
+    return localStorage.getItem(LAYOUT_KEY) === "organized"
+      ? "organized"
+      : "mixed";
+  } catch {
+    return "mixed";
+  }
 }
 
 // The group's name, and Miranda's handwritten note about it beside it.

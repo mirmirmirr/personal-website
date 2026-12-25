@@ -152,7 +152,7 @@ function Description({ paragraphs, scroll }) {
       className={cn(
         "flex flex-col gap-3 text-[14px] leading-relaxed",
         scroll &&
-          "min-h-0 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,black_calc(100%-2rem),transparent)] pr-1 pb-6",
+          "min-h-0 overflow-y-auto overscroll-contain pr-1",
       )}
     >
       {paragraphs.map((p, i) => (

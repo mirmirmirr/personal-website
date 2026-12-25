@@ -9,7 +9,7 @@ const LABEL_GAP = 6; // least space between a label and a highlighted edge
  * Figma-style rulers along the top and left of the window. 0,0 is the
  * top-left corner of the page's content column (marked `data-ruler-origin`),
  * and the vertical ruler scrolls with the page. When a card is selected, its
- * span is highlighted with its edge positions in blue.
+ * span is highlighted with its edge positions in the accent colour.
  *
  * Drawn on canvases and only redrawn when something it shows has changed.
  */
@@ -50,7 +50,7 @@ export default function Rulers() {
         bg: css.getPropertyValue("--frame").trim(),
         line: css.getPropertyValue("--line").trim(),
         text: css.getPropertyValue("--muted").trim(),
-        blue: css.getPropertyValue("--color-blue").trim(),
+        accent: css.getPropertyValue("--accent").trim(),
       };
 
       drawRuler(topRef.current, {
@@ -124,7 +124,7 @@ function drawRuler(canvas, { length, origin, band, colors, vertical }) {
   ctx.fillRect(0, 0, length, 1); // the edge facing the page
 
   if (band) {
-    ctx.fillStyle = withAlpha(colors.blue, 0.14);
+    ctx.fillStyle = withAlpha(colors.accent, 0.14);
     ctx.fillRect(band[0], 0, band[1] - band[0], SIZE);
   }
 
@@ -176,7 +176,7 @@ function drawRuler(canvas, { length, origin, band, colors, vertical }) {
     if (!crowded) label(text, at);
   }
 
-  ctx.fillStyle = colors.blue;
+  ctx.fillStyle = colors.accent;
   for (const e of edges) {
     ctx.fillRect(Math.round(e.edge), 0, 1, SIZE);
     label(e.text, e.at);

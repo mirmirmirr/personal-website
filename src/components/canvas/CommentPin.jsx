@@ -38,7 +38,7 @@ export default function CommentPin({ text, className }) {
         aria-label="Note from Miranda"
         aria-expanded={pinned}
         onClick={() => setPinned((p) => !p)}
-        className="block h-7 w-7 cursor-pointer overflow-hidden rounded-[14px_14px_14px_3px] border-2 border-white bg-white shadow-md transition-transform outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-blue dark:border-[#2a3033] dark:bg-[#2a3033]"
+        className="block h-7 w-7 cursor-pointer overflow-hidden rounded-[14px_14px_14px_3px] border-2 border-white bg-white shadow-md transition-transform outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-accent dark:border-[#2a3033] dark:bg-[#2a3033]"
       >
         <img
           src="/pictures/avatar.png"
@@ -54,7 +54,7 @@ export default function CommentPin({ text, className }) {
         )}
       >
         <span className="mb-0.5 block text-[12px] font-semibold">Miranda</span>
-        {text}
+        <span className="font-hand text-[16px] leading-snug">{text}</span>
       </div>
     </div>
   );

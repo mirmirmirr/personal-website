@@ -14,7 +14,7 @@ export default function About() {
           className="h-full w-36 object-cover"
           fetchPriority="high"
         />
-        <h1 className="text-[40px] font-bold">mirmirmirr</h1>
+        <h1 className="font-hand text-[48px]">mirmirmirr</h1>
         <p className="max-w-[72ch] text-center">
           Hi! I&apos;m Miranda, a software engineer at Bloomberg and I graduated
           from Rensselaer Polytechnic Institute in May 2026 with a dual degree
@@ -52,7 +52,7 @@ export default function About() {
       </div>
 
       <button
-        className="mx-auto rounded-[15px] bg-blue-100 px-6 py-2 hover:bg-blue hover:text-white dark:bg-blue dark:hover:bg-[#9CC4F5] dark:hover:text-black"
+        className="mx-auto rounded-[15px] bg-lavender/30 px-6 py-2 hover:bg-accent hover:text-on-accent dark:bg-accent/25"
         onClick={() => window.open("/MirandaZheng_Resume.pdf", "_blank")}
       >
         Get my resume!

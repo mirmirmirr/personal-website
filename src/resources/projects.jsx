@@ -28,7 +28,7 @@ export const experienceData = [
         During my first summer, I focused on refactoring a Java Swing UI
         framework using a NetBeans IDE. I also collaborated with a team to
         design tracking algorithms for a search radar system using{" "}
-        <span className="text-blue-500">Python</span> and MATLAB.
+        <span className="text-accent">Python</span> and MATLAB.
       </>,
       <>
         During my second summer, I worked on modernizing and automating build
@@ -101,7 +101,7 @@ export const projectData = [
           href="https://plancake.org"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-blue"
+          className="underline hover:text-accent"
         >
           plancake.org
         </a>{" "}

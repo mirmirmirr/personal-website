@@ -128,7 +128,7 @@ export default function CanvasCard({
       )}
     >
       {isDragging ? (
-        <div className="h-full w-full rounded-xl border-2 border-dashed border-blue/50 bg-blue/5" />
+        <div className="h-full w-full rounded-xl border-2 border-dashed border-accent/50 bg-accent/5" />
       ) : (
         <>
           <CardFace
@@ -177,8 +177,8 @@ export function CardFace({
       className={cn(
         "h-full w-full overflow-hidden rounded-xl border-2 bg-card transition-[border-color,box-shadow]",
         open
-          ? "border-blue"
-          : "border-line group-focus-visible/card:border-blue",
+          ? "border-accent"
+          : "border-line group-focus-visible/card:border-accent",
         lifted && "shadow-xl shadow-black/15",
       )}
     >
@@ -218,7 +218,7 @@ function HoverOutline() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 border-2 border-blue opacity-0 group-hover/card:opacity-100 group-focus-visible/card:opacity-100"
+      className="pointer-events-none absolute inset-0 border-2 border-accent opacity-0 group-hover/card:opacity-100 group-focus-visible/card:opacity-100"
     />
   );
 }
@@ -227,7 +227,7 @@ export function SelectionOutline() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 border-2 border-blue"
+      className="pointer-events-none absolute inset-0 border-2 border-accent"
     />
   );
 }
@@ -257,12 +257,12 @@ function SelectionChrome({
       {/* Dashed guides out to the frame's edges. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-full border-t border-dashed border-blue"
+        className="pointer-events-none absolute top-1/2 right-full border-t border-dashed border-accent"
         style={{ width: toLeft }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-full left-1/2 border-l border-dashed border-blue"
+        className="pointer-events-none absolute bottom-full left-1/2 border-l border-dashed border-accent"
         style={{ height: toTop }}
       />
 
@@ -278,7 +278,7 @@ function SelectionChrome({
           )}
           style={{ cursor }}
         >
-          <span className="h-2.5 w-2.5 border-[1.5px] border-blue bg-white" />
+          <span className="h-2.5 w-2.5 border-[1.5px] border-accent bg-white" />
         </div>
       ))}
 
@@ -287,7 +287,7 @@ function SelectionChrome({
         onPointerDown={(e) => e.stopPropagation()}
         className="absolute top-full left-1/2 z-10 mt-1.5 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap"
       >
-        <span className="rounded-[3px] bg-blue px-1 py-px text-[11px] leading-4 font-medium text-white tabular-nums">
+        <span className="rounded-[3px] bg-accent px-1 py-px text-[11px] leading-4 font-medium text-on-accent tabular-nums">
           {Math.round(w)} × {h}
         </span>
         {/* The tip is placed against the row, which is centred on the card. */}
@@ -297,7 +297,7 @@ function SelectionChrome({
             onClick={onToggle}
             aria-label={expanded ? "Collapse card" : "Expand card"}
             aria-describedby={TIP_ID}
-            className="flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-[3px] border border-line bg-frame text-muted transition-colors hover:border-blue hover:text-blue"
+            className="flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-[3px] border border-line bg-frame text-muted transition-colors hover:border-accent hover:text-accent"
           >
             {expanded ? (
               <ExitFullScreenIcon aria-hidden="true" className="h-3 w-3" />

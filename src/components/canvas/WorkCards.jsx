@@ -60,7 +60,7 @@ export function ProjectContent({ item, tier, wide, stacked }) {
             href={site}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline decoration-line decoration-2 underline-offset-[3px] hover:text-blue hover:decoration-blue"
+            className="underline decoration-line decoration-2 underline-offset-[3px] hover:text-accent hover:decoration-accent"
           >
             {title}
           </a>
@@ -73,7 +73,7 @@ export function ProjectContent({ item, tier, wide, stacked }) {
         href={github}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-1 inline-flex items-center gap-0.5 text-[13px] underline underline-offset-2 hover:text-blue"
+        className="mt-1 inline-flex items-center gap-0.5 text-[13px] underline underline-offset-2 hover:text-accent"
       >
         GitHub
         <ArrowTopRightIcon aria-hidden="true" className="h-3.5 w-3.5" />
@@ -83,7 +83,7 @@ export function ProjectContent({ item, tier, wide, stacked }) {
           {stack.map((tech) => (
             <li
               key={tech}
-              className="rounded-md bg-blue-100 px-1.5 py-0.5 text-[12px] dark:bg-blue/25"
+              className="rounded-md bg-lavender/30 px-1.5 py-0.5 text-[12px] dark:bg-accent/25"
             >
               {tech}
             </li>

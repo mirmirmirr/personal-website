@@ -56,10 +56,10 @@ export default function ResizableBox({
       }}
       onResizeStop={() => setLive(null)}
       style={{ position: "relative" }}
-      className={cn("border-2 border-blue", className)}
+      className={cn("border-2 border-accent", className)}
     >
       {label && (
-        <span className="absolute -top-7 left-0 flex items-center gap-1.5 text-[13px] font-medium text-blue">
+        <span className="absolute -top-7 left-0 flex items-center gap-1.5 text-[13px] font-medium text-accent">
           <FrameIcon aria-hidden="true" className="h-3.5 w-3.5" />
           {label}
         </span>
@@ -68,7 +68,7 @@ export default function ResizableBox({
         <button
           type="button"
           onClick={reset}
-          className="frame-control absolute -top-9 right-0 flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-frame px-2 py-1 text-[12px] font-medium transition-colors hover:border-blue hover:text-blue"
+          className="frame-control absolute -top-9 right-0 flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-frame px-2 py-1 text-[12px] font-medium transition-colors hover:border-accent hover:text-accent"
         >
           <LayoutIcon aria-hidden="true" className="h-3.5 w-3.5" />
           Tidy up
@@ -83,13 +83,13 @@ export default function ResizableBox({
         <div
           key={i}
           aria-hidden="true"
-          className="pointer-events-none absolute h-2.5 w-2.5 border-[1.5px] border-blue bg-white"
+          className="pointer-events-none absolute h-2.5 w-2.5 border-[1.5px] border-accent bg-white"
           style={position}
         />
       ))}
 
       {live && (
-        <span className="absolute top-full left-1/2 mt-1.5 -translate-x-1/2 rounded-[3px] bg-blue px-1 py-px text-[11px] leading-4 font-medium whitespace-nowrap text-white tabular-nums">
+        <span className="absolute top-full left-1/2 mt-1.5 -translate-x-1/2 rounded-[3px] bg-accent px-1 py-px text-[11px] leading-4 font-medium whitespace-nowrap text-on-accent tabular-nums">
           {Math.round(live.w)} × {Math.round(live.h)}
         </span>
       )}

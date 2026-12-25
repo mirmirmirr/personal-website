@@ -12,7 +12,8 @@ import Home from "./pages/Home.jsx";
 import Portfolio from "./pages/Portfolio.jsx";
 import Projects from "./pages/Projects.jsx";
 import About from "./pages/About.jsx";
-import Footer from "./components/Footer.jsx";
+import BottomBar from "./components/toolbar/BottomBar.jsx";
+import TopBar from "./components/toolbar/TopBar.jsx";
 import Rulers from "./components/Rulers.jsx";
 
 function AppLayout() {
@@ -67,7 +68,8 @@ function App() {
     <Router>
       <ScrollToTop />
       <AppLayout />
-      <Footer />
+      <TopBar />
+      <BottomBar />
       <Analytics />
       <SpeedInsights />
     </Router>

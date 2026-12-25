@@ -345,7 +345,7 @@ export default function CanvasBoard({
       <button
         type="button"
         onClick={tidyUp}
-        className="flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-frame px-2 py-1 text-[12px] font-medium transition-colors hover:border-blue hover:text-blue"
+        className="flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-frame px-2 py-1 text-[12px] font-medium transition-colors hover:border-accent hover:text-accent"
       >
         <LayoutIcon aria-hidden="true" className="h-3.5 w-3.5" />
         Tidy up
@@ -403,7 +403,7 @@ export default function CanvasBoard({
             {resizeSlot && (
               <div
                 aria-hidden="true"
-                className="absolute top-0 left-0 rounded-xl border-2 border-dashed border-blue/50 bg-blue/5"
+                className="absolute top-0 left-0 rounded-xl border-2 border-dashed border-accent/50 bg-accent/5"
                 style={{
                   transform: `translate(${resizeSlot.x}px, ${resizeSlot.y}px)`,
                   width: resizeSlot.w,
@@ -568,7 +568,7 @@ function LayoutGrid({ colW }) {
       {Array.from({ length: COLS }, (_, i) => (
         <div
           key={i}
-          className="h-full bg-blue/[0.06]"
+          className="h-full bg-accent/[0.06]"
           style={{ width: colW }}
         />
       ))}

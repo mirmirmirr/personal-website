@@ -31,20 +31,19 @@ export default function Landing() {
           >
             {/* Sized against the frame, so the name scales as it's resized. */}
             <div className="@container p-5 md:p-8">
-              <p className="text-lg md:text-xl">Hello! My name is</p>
-              <h1 className="-ml-[0.04em] text-[21cqw] leading-[1.1] font-normal underline decoration-blue decoration-[max(2px,0.025em)] underline-offset-[0.12em]">
+              <p className="font-hand text-xl md:text-2xl">Hello! My name is</p>
+              <h1 className="-ml-[0.04em] font-hand text-[21cqw] leading-[1.1] font-normal underline decoration-accent decoration-[max(2px,0.025em)] underline-offset-[0.12em] [text-decoration-skip-ink:none]">
                 Miranda
               </h1>
               <p className="mt-6 max-w-[36ch] text-base md:text-lg">
                 I&apos;m a software engineer at{" "}
-                <span className="font-bold">Bloomberg</span> on the{" "}
-                <span className="font-bold">CalcrtX Orchestration</span> team.
-                I studied computer science and information technology and web
-                sciences at Rensselaer Polytechnic Institute.
+                <span className="font-bold">Bloomberg</span> and I studied
+                computer science and information technology and web sciences at
+                Rensselaer Polytechnic Institute.
               </p>
               <Link
                 to="/about"
-                className="group mt-3 inline-flex items-center gap-2 text-[#0071D5] hover:underline dark:text-blue"
+                className="group mt-3 inline-flex items-center gap-2 text-accent hover:underline"
               >
                 more about me
                 <ArrowRightIcon

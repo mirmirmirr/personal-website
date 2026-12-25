@@ -27,13 +27,13 @@ export default function Connector({ from, to, label, visible }) {
             markerHeight="7"
             orient="auto-start-reverse"
           >
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-blue)" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)" />
           </marker>
         </defs>
         <path
           d={d}
           fill="none"
-          stroke="var(--color-blue)"
+          stroke="var(--accent)"
           strokeWidth="2"
           markerEnd={`url(#${markerId})`}
         />
@@ -41,14 +41,14 @@ export default function Connector({ from, to, label, visible }) {
           cx={start[0]}
           cy={start[1]}
           r="4"
-          fill="var(--color-blue)"
+          fill="var(--accent)"
           stroke="var(--frame)"
           strokeWidth="2"
         />
       </svg>
       {label && (
         <span
-          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue px-2 py-0.5 text-[11px] font-medium text-white"
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-on-accent"
           style={{ left: mid[0], top: mid[1] }}
         >
           {label}

@@ -63,13 +63,19 @@ export function pack(order, sizes, width) {
  * leaves, stacked one above the other, so the row stays full instead of
  * leaving a gap. The cards fold in on whichever side the expanded card
  * isn't: to its right if it starts the row, otherwise to its left.
+ * `fitH` is the height its expanded content needs, once measured: the card
+ * grows to fit it rather than to a fixed size, but never gets shorter.
  * Returns the order and sizes to pack; nothing is stored, so expanding
  * another card puts this row back as it was.
  */
-export function expandInRow(order, sizes, width, id) {
+export function expandInRow(order, sizes, width, id, fitH) {
   const base = sizes[id];
-  const span = Math.min(COLS, Math.max(base.span, EXPANDED.span));
-  const h = clamp(Math.max(base.h, EXPANDED.h), MIN_H, MAX_H);
+  const span = expandedSpan(base);
+  const h = clamp(
+    Math.max(base.h, Math.ceil((fitH ?? EXPANDED.h) / SNAP) * SNAP),
+    MIN_H,
+    MAX_H,
+  );
   const free = COLS - span;
 
   const { rects } = pack(order, sizes, width);
@@ -104,6 +110,16 @@ export function expandInRow(order, sizes, width, id) {
   rest.splice(at, 0, id);
 
   return { order: rest, sizes: next };
+}
+
+/** How many columns a card takes when expanded. */
+export function expandedSpan(size) {
+  return Math.min(COLS, Math.max(size.span, EXPANDED.span));
+}
+
+/** The pixel width of a card `span` columns wide. */
+export function spanWidth(span, colW) {
+  return span * colW + (span - 1) * GAP;
 }
 
 /** Convert a raw pixel size from a resize gesture into a snapped card size. */

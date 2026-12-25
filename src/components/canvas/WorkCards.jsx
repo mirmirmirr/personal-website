@@ -116,7 +116,20 @@ function Layout({ meta, description, expanded, wide, stacked, preview }) {
             : "flex flex-col gap-4",
         )}
       >
-        {meta}
+        {/* With the description beside it, the details column has room
+            to keep the screenshot. */}
+        {wide && preview ? (
+          <div className="flex min-h-0 flex-col gap-4">
+            {meta}
+            <img
+              src={preview}
+              alt=""
+              className="min-h-0 w-full rounded-lg border border-line object-cover object-top"
+            />
+          </div>
+        ) : (
+          meta
+        )}
         <Description paragraphs={description} scroll={!stacked} />
       </div>
     );
@@ -151,8 +164,7 @@ function Description({ paragraphs, scroll }) {
     <div
       className={cn(
         "flex flex-col gap-3 text-[14px] leading-relaxed",
-        scroll &&
-          "min-h-0 overflow-y-auto overscroll-contain pr-1",
+        scroll && "min-h-0 overflow-y-auto overscroll-contain pr-1",
       )}
     >
       {paragraphs.map((p, i) => (

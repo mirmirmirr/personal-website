@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   DndContext,
   DragOverlay,
@@ -7,8 +14,9 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { LayoutIcon } from "@radix-ui/react-icons";
+import { cn } from "../../lib/classnames";
 import Frame from "./Frame";
 import CommentPin from "./CommentPin";
 import Connector from "./Connector";
@@ -31,12 +39,13 @@ import {
   COLS,
   FRAME_PADDING,
   GAP,
-  SPRING,
   expandInRow,
+  expandedSpan,
   moveTo,
   pack,
   resizeRect,
   snapSize,
+  spanWidth,
   tierFor,
 } from "./layout";
 
@@ -82,13 +91,31 @@ export default function CanvasBoard({
   // that's worked out at pack time, so `order` and `sizes` stay as they
   // were and expanding another card restores the first one's row.
   const [expanded, setExpanded] = useState(null);
+  // A card that was expanded when a drag started keeps its expanded content
+  // after the folded row becomes the real layout, until it's collapsed or
+  // resized by hand.
+  const [kept, setKept] = useState(null);
+  // How tall the expanded card's content is, so it grows only as far as it
+  // needs to. Measured before paint, so the card springs straight there.
+  const [fit, setFit] = useState(null); // { id, h }
+  const fitH = fit && fit.id === expanded ? fit.h : undefined;
+  const onFit = useCallback(
+    (h) =>
+      setFit((f) =>
+        f?.id === expanded && f.h === h ? f : { id: expanded, h },
+      ),
+    [expanded],
+  );
+  const colW = (width - GAP * (COLS - 1)) / COLS;
+  const fitWidth =
+    expanded != null ? spanWidth(expandedSpan(sizes[expanded]), colW) : 0;
 
   const arranged = useMemo(
     () =>
       canvas && expanded != null
-        ? expandInRow(order, sizes, width, expanded)
+        ? expandInRow(order, sizes, width, expanded, fitH)
         : { order, sizes },
-    [canvas, expanded, order, sizes, width],
+    [canvas, expanded, order, sizes, width, fitH],
   );
   const layout = useMemo(
     () => (canvas ? pack(arranged.order, arranged.sizes, width) : null),
@@ -179,17 +206,24 @@ export default function CanvasBoard({
     commitOrder(defaultOrder);
     setSizes(defaults);
     setExpanded(null);
+    setKept(null);
     setSelected(null);
   };
+
+  // An expanded card fits its content, so it can be shorter than the size
+  // that would show the full description by itself; it shows it anyway.
+  const tierOf = (id, r) =>
+    id === expanded || id === kept ? "expanded" : tierFor(r.w, r.h);
 
   // Expanding a card collapses whichever one was expanded before.
   const toggleExpand = (id) => {
     const r = rectOf[id];
     if (expanded === id) {
       setExpanded(null);
-    } else if (r && tierFor(r.w, r.h) === "expanded") {
+    } else if (r && tierOf(id, r) === "expanded") {
       // Made big by hand (or kept from an earlier expand): back to default.
       setSizes((s) => ({ ...s, [id]: defaults[id] }));
+      if (kept === id) setKept(null);
     } else {
       setExpanded(id);
     }
@@ -203,6 +237,7 @@ export default function CanvasBoard({
     commitOrder(arranged.order);
     sizesRef.current = arranged.sizes;
     setSizes(arranged.sizes);
+    setKept(expanded);
     setExpanded(null);
   };
 
@@ -249,6 +284,8 @@ export default function CanvasBoard({
     e.preventDefault();
     const start = rectOf[id];
     settleExpanded();
+    // From here its size decides what it shows.
+    setKept((k) => (k === id ? null : k));
     setSelected(id);
     setResizing({ id, ...start });
 
@@ -289,6 +326,12 @@ export default function CanvasBoard({
     ? Math.max(layout.height, resizing ? resizing.y + resizing.h : 0)
     : undefined;
 
+  // Height changes, like a card expanding, ease along with the cards. A CSS
+  // transition rather than motion: it can't start from "auto", so the first
+  // height (on load, or coming from the stacked layout) is simply set, and
+  // nothing below the board slides down the page as it loads.
+  const animateHeight = canvas && !resizing && !reduceMotion;
+
   const toggleOpened = (id) =>
     setOpened((prev) => {
       const next = new Set(prev);
@@ -321,12 +364,14 @@ export default function CanvasBoard({
 
   return (
     <Frame label={label} actions={actions}>
-      <motion.div
+      <div
         ref={boardRef}
-        className="relative"
-        initial={false}
-        animate={{ height: canvas ? boardHeight : "auto" }}
-        transition={resizing || reduceMotion ? { duration: 0 } : SPRING}
+        className={cn(
+          "relative",
+          animateHeight &&
+            "transition-[height] duration-400 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+        )}
+        style={{ height: boardHeight ?? "auto" }}
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) setSelected(null);
         }}
@@ -344,6 +389,16 @@ export default function CanvasBoard({
             onDragCancel={onDragCancel}
           >
             {(drag || resizing) && <LayoutGrid colW={layout.colW} />}
+
+            {expanded != null && (
+              <FitMeasure key={expanded} width={fitWidth} onMeasure={onFit}>
+                {renderContent(byId[expanded], {
+                  tier: "expanded",
+                  wide: fitWidth >= WIDE_MIN_W,
+                  stacked: true,
+                })}
+              </FitMeasure>
+            )}
 
             {resizeSlot && (
               <div
@@ -367,7 +422,7 @@ export default function CanvasBoard({
                   name={getName(item)}
                   rect={resizing?.id === id ? resizing : slot}
                   slot={slot}
-                  tier={tierFor(slot.w, slot.h)}
+                  tier={tierOf(id, slot)}
                   wide={slot.w >= WIDE_MIN_W}
                   selected={selected === id}
                   free={resizing?.id === id}
@@ -413,7 +468,7 @@ export default function CanvasBoard({
                   <SelectionOutline />
                   <CardFace
                     item={byId[drag.id]}
-                    tier={tierFor(activeSlot.w, activeSlot.h)}
+                    tier={tierOf(drag.id, activeSlot)}
                     wide={activeSlot.w >= WIDE_MIN_W}
                     lifted
                     renderContent={renderContent}
@@ -463,8 +518,35 @@ export default function CanvasBoard({
             })}
           </div>
         )}
-      </motion.div>
+      </div>
     </Frame>
+  );
+}
+
+// An invisible copy of a card's expanded content at its expanded width, laid
+// out at natural height (as on mobile) to find how tall the card should be.
+// Watching it keeps the height right once images load.
+function FitMeasure({ width, onMeasure, children }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    const report = () => onMeasure(node.offsetHeight);
+    report();
+    const observer = new ResizeObserver(report);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [onMeasure]);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      inert=""
+      className="pointer-events-none invisible absolute top-0 left-0 border-2"
+      style={{ width }}
+    >
+      {children}
+    </div>
   );
 }
 

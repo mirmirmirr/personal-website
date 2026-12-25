@@ -68,6 +68,25 @@ export default function CanvasCard({
     return () => selection.clear(node);
   }, [selected]);
 
+  // Once a card opens up, bring all of it into view (clear of the toolbar),
+  // after it has finished growing.
+  const isExpanded = tier === "expanded";
+  const wasExpanded = useRef(isExpanded);
+  useEffect(() => {
+    const opened = isExpanded && !wasExpanded.current;
+    wasExpanded.current = isExpanded;
+    if (!opened || !selected || interacting) return;
+    const timer = setTimeout(
+      () =>
+        nodeRef.current?.scrollIntoView({
+          block: "nearest",
+          behavior: reduceMotion ? "auto" : "smooth",
+        }),
+      reduceMotion ? 0 : 450,
+    );
+    return () => clearTimeout(timer);
+  }, [isExpanded, selected, interacting, reduceMotion]);
+
   // A group isn't a toggle button, so drop dnd-kit's aria-pressed.
   const a11y = { ...attributes };
   delete a11y["aria-pressed"];
@@ -104,7 +123,7 @@ export default function CanvasCard({
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
       className={cn(
-        "group/card absolute top-0 left-0 outline-none",
+        "group/card absolute top-0 left-0 scroll-mt-20 scroll-mb-28 outline-none",
         free ? "z-40" : selected ? "z-30" : "z-10",
       )}
     >

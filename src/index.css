@@ -242,3 +242,19 @@ button:focus-visible {
     scrollbar-color: var(--scrollbar-thumb) var(--frame);
   }
 }
+
+/* Pieces on the creative canvas settle onto the desk as the page opens. */
+@keyframes creative-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+}
+.creative-drop-in {
+  animation: creative-drop-in 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .creative-drop-in {
+    animation: none;
+  }
+}

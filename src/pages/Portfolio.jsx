@@ -1,60 +1,29 @@
-import { useRef, useEffect, useState } from "react";
-import { motion } from "motion/react";
-import items from "../resources/portfolio.json";
-import ImageGallery from "../components/ImageGallery";
+import work from "../resources/creative.json";
+import CreativeCanvas from "../components/creative/CreativeCanvas";
 
+/**
+ * Creative work: paintings, graphic design, logos and photography spread
+ * across a canvas to drag around and zoom into. Add a piece in
+ * resources/creative.json (with its image's pixel size) and it finds its
+ * own place in its group.
+ */
 export default function Portfolio() {
-  const containerRef = useRef(null);
-
   return (
-    <section
-      ref={containerRef}
-      className="relative h-screen w-screen overflow-hidden"
-    >
-      <Port containerRef={containerRef} images={items} />
-    </section>
+    <CreativeCanvas
+      groups={work.groups}
+      intro={
+        <>
+          <p className="font-hand text-[26px] text-accent">drag to explore!</p>
+          <h1 className="mt-1 text-[32px] font-bold">Creative Work</h1>
+          <p className="mt-2">I love creating art in my free time.</p>
+          <p className="mt-6 text-[13px] text-muted pointer-coarse:hidden">
+            Drag or scroll to move · pinch or ⌘ scroll to zoom
+          </p>
+          <p className="mt-6 hidden text-[13px] text-muted pointer-coarse:block">
+            Drag to move · pinch to zoom
+          </p>
+        </>
+      }
+    />
   );
 }
-
-const Port = ({ containerRef, images }) => {
-  const [center, setCenter] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    if (containerRef.current) {
-      const { width, height } = containerRef.current.getBoundingClientRect();
-      setCenter({
-        x: width / 2 - 1250, // Half of container width minus half of Port width
-        y: height / 2 - 1000, // Half of container height minus half of Port height
-      });
-    }
-  }, []);
-
-  return (
-    <motion.div
-      drag
-      dragConstraints={containerRef}
-      initial={{ x: 0, y: 0 }}
-      animate={{ x: center.x, y: center.y }}
-      transition={{ duration: 1 }}
-      className="absolute flex h-[2000px] w-[2500px] items-center justify-center"
-    >
-      <div className="flex w-[75vw] max-w-[400px] flex-col items-center text-center transition-all duration-700 ease-in-out">
-        <p>Drag to Explore!</p>
-        <h1 className="text-[30px] font-bold">Creative Works</h1>
-        <div className="flex flex-col gap-2">
-          <p>I love creating art in my free time.</p>
-          <p>
-            Although I don&apos;t have much time to draw anymore, I still try to
-            find ways to stay connected to my creative side.
-          </p>
-          <p>
-            Whether it be creating club logos or designing posters and graphics,
-            I love creating things.
-          </p>
-        </div>
-      </div>
-
-      <ImageGallery items={images.art} />
-    </motion.div>
-  );
-};

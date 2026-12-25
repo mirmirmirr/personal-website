@@ -7,7 +7,7 @@ import { EMAIL_LINK, LINKS } from "./links";
 
 const PAGES = [
   { to: "/", label: "home" },
-  { to: "/portfolio", label: "art" },
+  { to: "/portfolio", label: "creative" },
   { to: "/about", label: "about" },
 ];
 
@@ -37,7 +37,7 @@ export default function BottomBar() {
               to={to}
               aria-current={current ? "page" : undefined}
               className={cn(
-                "flex h-9 items-center rounded-[8px] px-2.5 font-hand text-[17px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent md:px-3",
+                "flex h-9 items-center rounded-[8px] px-2 font-hand text-[15px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent md:px-3 md:text-[17px]",
                 current ? "bg-lavender text-black" : toolHover,
               )}
             >

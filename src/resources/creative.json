@@ -1,0 +1,190 @@
+{
+  "groups": [
+    {
+      "id": "paintings",
+      "label": "paintings & drawings",
+      "kind": "paper",
+      "note": "Although I don't have much time to draw anymore, I still try to find ways to stay connected to my creative side.",
+      "items": [
+        {
+          "src": "/art/Bread16.jpeg",
+          "title": "Bread16",
+          "width": 960,
+          "height": 1280
+        },
+        {
+          "src": "/art/cookiesOfFortune.jpeg",
+          "title": "Cookies of Fortune",
+          "width": 877,
+          "height": 1280
+        },
+        {
+          "src": "/art/pursuitOfHappiness.jpeg",
+          "title": "Pursuit of Happiness",
+          "width": 1280,
+          "height": 926
+        },
+        {
+          "src": "/art/sunsetTwilight.jpeg",
+          "title": "Sunset Twilight",
+          "width": 2400,
+          "height": 1556
+        },
+        {
+          "src": "/art/rescuedBa-Na-Nas.jpeg",
+          "title": "Rescued Ba Na Nas",
+          "width": 1280,
+          "height": 887
+        },
+        {
+          "src": "/art/onlyPickFive.jpeg",
+          "title": "only pick 5",
+          "width": 2400,
+          "height": 1855
+        },
+        {
+          "src": "/art/Use_35_Carrots.jpeg",
+          "title": "Use's 35 Carrots",
+          "width": 960,
+          "height": 1280
+        },
+        {
+          "src": "/art/chickenWithChick.jpeg",
+          "title": "Chicken Wings",
+          "width": 1348,
+          "height": 1800
+        },
+        {
+          "src": "/art/fishing.jpeg",
+          "title": "fishing",
+          "width": 2400,
+          "height": 1920
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "label": "graphic design",
+      "kind": "print",
+      "note": "Whether it be creating club logos or designing posters and graphics, I love creating things.",
+      "items": [
+        {
+          "src": "/art/hackrpi/banner2024.png",
+          "title": "HackRPI Event Banner 2024",
+          "width": 1000,
+          "height": 375
+        },
+        {
+          "src": "/art/hackrpi/poster1.png",
+          "title": "HackRPI Poster 2023",
+          "width": 1545,
+          "height": 2000
+        },
+        {
+          "src": "/art/hackrpi/brand2024.png",
+          "title": "HackRPI Branding 2024",
+          "width": 2500,
+          "height": 1029
+        },
+        {
+          "src": "/art/hackrpi/infoPoster.png",
+          "title": "HackRPI Info Poster",
+          "width": 1545,
+          "height": 2000
+        },
+        {
+          "src": "/art/hackrpi/map.png",
+          "title": "HackRPI 2024 Event Map",
+          "width": 2000,
+          "height": 1294
+        },
+        {
+          "src": "/art/hackrpi/numbers2023.png",
+          "title": "HackRPI by Numbers 2023",
+          "width": 1545,
+          "height": 2000
+        },
+        {
+          "src": "/art/hackrpi/banner2023.png",
+          "title": "HackRPI Event Banner 2023",
+          "width": 1000,
+          "height": 375
+        },
+        {
+          "src": "/art/casa_merch.png",
+          "title": "CASA Merch",
+          "width": 646,
+          "height": 800
+        },
+        {
+          "src": "/art/lawganma.png",
+          "title": "Lawganma",
+          "width": 2000,
+          "height": 2560
+        }
+      ]
+    },
+    {
+      "id": "logos",
+      "label": "club logos",
+      "kind": "sticker",
+      "items": [
+        {
+          "src": "/art/logos/saseLogo.png",
+          "title": "Society of Asian Scientists and Engineers (SASE)",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/art/logos/carpiLogo.png",
+          "title": "Cool Academic RPI Bot (CARPI)",
+          "width": 2048,
+          "height": 1995
+        },
+        {
+          "src": "/art/logos/palHaul.png",
+          "title": "PAL Haul",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "src": "/art/logos/casa.png",
+          "title": "Chinese American Student Association (CASA)",
+          "width": 600,
+          "height": 596
+        },
+        {
+          "src": "/art/logos/ksa.png",
+          "title": "Korean Student Association (KSA)",
+          "width": 1942,
+          "height": 1939
+        },
+        {
+          "src": "/art/logos/NSU.png",
+          "title": "Nikkei Student Union (NSU)",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/art/logos/pal.png",
+          "title": "Philippine American League (PAL)",
+          "width": 874,
+          "height": 874
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "label": "photography",
+      "kind": "polaroid",
+      "items": [
+        {
+          "src": "/pictures/photographer.JPEG",
+          "title": "me, behind the camera",
+          "width": 1280,
+          "height": 853
+        }
+      ]
+    }
+  ]
+}

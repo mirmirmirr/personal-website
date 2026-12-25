@@ -33,6 +33,7 @@ export default function Rulers() {
       const w = document.documentElement.clientWidth;
       const h = document.documentElement.clientHeight;
       const theme = document.documentElement.className;
+      const accent = document.documentElement.dataset.accent;
 
       const key = [
         w,
@@ -40,6 +41,7 @@ export default function Rulers() {
         origin.left,
         origin.top,
         theme,
+        accent,
         sel && [sel.left, sel.top, sel.width, sel.height],
       ].join();
       if (key === lastKey) return;

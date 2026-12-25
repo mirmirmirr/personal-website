@@ -1,9 +1,11 @@
 import { ComponentInstanceIcon, DownloadIcon } from "@radix-ui/react-icons";
+import FillField from "./FillField";
 
 /**
  * The top of the About page as if Miranda were a selected layer in Figma:
  * her headshot, selected, on the left, and the Design panel describing her
- * on the right, down to her fill colour and an export for her resume.
+ * on the right, down to a fill colour visitors can change and an export
+ * for her resume.
  */
 export default function Inspector({ intro, properties, interests, resume }) {
   return (
@@ -106,14 +108,7 @@ function Panel({ properties, interests, resume }) {
       ))}
 
       <Section title="Fill">
-        <div className="flex items-center gap-2 rounded-[4px] bg-background px-2 py-1">
-          <span
-            aria-hidden="true"
-            className="h-4 w-4 rounded-[3px] bg-lavender ring-1 ring-black/10"
-          />
-          <span className="font-mono text-[12px] tracking-wide">A7A8C6</span>
-          <span className="ml-auto text-muted">periwinkle!</span>
-        </div>
+        <FillField defaultLabel="periwinkle!" />
       </Section>
 
       <Section title="Interests">

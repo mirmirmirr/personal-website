@@ -18,6 +18,18 @@
           : window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.classList.add(dark ? "dark" : "light");
       } catch (e) {}
+      // And the accent colour a visitor picked on the About page, if any.
+      try {
+        var accentCss = localStorage.getItem("accent-css");
+        if (accentCss) {
+          var style = document.createElement("style");
+          style.id = "accent-style";
+          style.textContent = accentCss;
+          document.head.appendChild(style);
+          document.documentElement.dataset.accent =
+            localStorage.getItem("accent");
+        }
+      } catch (e) {}
     </script>
   </head>
   <body>

@@ -10,6 +10,7 @@ import { useReducedMotion } from "motion/react";
 import { stopAnimation, viewport } from "./viewport";
 import { INTRO, LABEL_SPACE, scatter } from "./scatter";
 import Piece from "./Piece";
+import StickerSheet from "./StickerSheet";
 import Lightbox from "./Lightbox";
 
 const DRAG_THRESHOLD = 5; // px a press can wander and still be a click
@@ -188,6 +189,10 @@ export default function CreativeCanvas({ groups, intro }) {
 
   // Tabbing to a piece off screen brings it into view. The browser would
   // scroll the clipped container to reach it instead, so undo that.
+  // Pieces settle in from the middle outward.
+  const delayFor = (p) =>
+    reduceMotion ? 0 : Math.min(1400, Math.hypot(p.x, p.y) * 0.5);
+
   const onFocusPiece = (piece) => (e) => {
     if (!e.target.matches(":focus-visible")) return;
     const r = e.target.getBoundingClientRect();
@@ -247,17 +252,24 @@ export default function CreativeCanvas({ groups, intro }) {
         {laid.map((g) => (
           <section key={g.id} aria-label={g.label}>
             <GroupLabel group={g} />
-            {g.pieces.map((p) => (
-              <Piece
-                key={p.src}
-                piece={p}
-                delay={
-                  reduceMotion ? 0 : Math.min(1400, Math.hypot(p.x, p.y) * 0.5)
-                }
+            {g.kind === "sticker" ? (
+              <StickerSheet
+                group={g}
+                delay={delayFor}
                 onOpen={setOpen}
-                onFocus={onFocusPiece(p)}
+                onFocusPiece={onFocusPiece}
               />
-            ))}
+            ) : (
+              g.pieces.map((p) => (
+                <Piece
+                  key={p.src}
+                  piece={p}
+                  delay={delayFor(p)}
+                  onOpen={setOpen}
+                  onFocus={onFocusPiece(p)}
+                />
+              ))
+            )}
           </section>
         ))}
       </div>

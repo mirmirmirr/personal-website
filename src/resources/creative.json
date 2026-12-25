@@ -4,7 +4,7 @@
       "id": "paintings",
       "label": "paintings & drawings",
       "kind": "paper",
-      "note": "Although I don't have much time to draw anymore, I still try to find ways to stay connected to my creative side.",
+      "note": "I don't draw as much as I used to, but these are my favorites!",
       "items": [
         {
           "src": "/art/Bread16.jpeg",
@@ -66,7 +66,7 @@
       "id": "design",
       "label": "graphic design",
       "kind": "print",
-      "note": "Whether it be creating club logos or designing posters and graphics, I love creating things.",
+      "note": "Posters, merch, and branding for clubs I was part of :)",
       "items": [
         {
           "src": "/art/hackrpi/banner2024.png",
@@ -125,9 +125,10 @@
       ]
     },
     {
-      "id": "logos",
-      "label": "club logos",
+      "id": "stickers",
+      "label": "stickers",
       "kind": "sticker",
+      "note": "Peel them, toss them, click to see them bigger ;p",
       "items": [
         {
           "src": "/art/logos/saseLogo.png",
@@ -139,7 +140,8 @@
           "src": "/art/logos/carpiLogo.png",
           "title": "Cool Academic RPI Bot (CARPI)",
           "width": 2048,
-          "height": 1995
+          "height": 1995,
+          "preset": "holo"
         },
         {
           "src": "/art/logos/palHaul.png",
@@ -177,6 +179,7 @@
       "id": "photos",
       "label": "photography",
       "kind": "polaroid",
+      "note": "Mostly friends, food, and places I've been.",
       "items": [
         {
           "src": "/pictures/photographer.JPEG",

@@ -10,20 +10,20 @@ export const properties = [
     label: "Role",
     rows: [
       ["Title", "Software Engineer"],
-      ["Team", "Bloomberg"],
+      ["Company", "Bloomberg"],
     ],
   },
   {
     label: "Education",
     rows: [
       ["School", "Rensselaer Polytechnic Institute"],
-      ["Degree", "B.S. Computer Science + B.S. ITWS"],
+      ["Degree", "B.S. Computer Science + ITWS"],
       ["Class", "May 2026"],
     ],
   },
 ];
 
-export const interests = ["development", "design", "performance", "usability"];
+export const interests = ["development", "design", "photography", "poker!"];
 
 // The four polaroids on the Photos board. `x` and `y` are where each one
 // starts, as % of the board.
@@ -47,7 +47,7 @@ export const photos = [
     alt: "Young Miranda",
     rotate: 8,
     small: true,
-    wide: { x: 29, y: 50 },
+    wide: { x: 30, y: 35 },
     narrow: { x: 4, y: 58 },
   },
   {
@@ -79,7 +79,7 @@ export const story = [
   {
     name: "bloomberg",
     title: "Bloomberg",
-    text: "Now I'm a software engineer, and I've been loving it ever since.",
+    text: "Now I'm working and I'm really enjoying it!",
   },
 ];
 

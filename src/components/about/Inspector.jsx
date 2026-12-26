@@ -52,7 +52,7 @@ function Selected({ intro }) {
           aria-hidden="true"
           className="absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded-[3px] bg-accent px-1 py-px text-[11px] leading-4 font-medium whitespace-nowrap text-on-accent tabular-nums"
         >
-          Hug × Hug
+          22 × 22
         </span>
       </div>
 
@@ -70,15 +70,6 @@ function Panel({ properties, interests, resume }) {
       aria-label="About Miranda"
       className="border border-line bg-frame text-[13px] md:col-span-5"
     >
-      {/* The tabs along the top of Figma's right sidebar. */}
-      <div
-        aria-hidden="true"
-        className="flex gap-4 border-b border-line px-4 py-2.5 text-[12px] font-medium"
-      >
-        <span>Design</span>
-        <span className="text-muted">Prototype</span>
-      </div>
-
       <Section>
         <div className="flex items-center gap-2 font-semibold">
           <ComponentInstanceIcon

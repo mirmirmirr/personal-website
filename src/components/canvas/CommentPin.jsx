@@ -8,6 +8,10 @@ import { cn } from "../../lib/classnames";
  */
 export default function CommentPin({ text, className }) {
   const [pinned, setPinned] = useState(false);
+  // Hovered or focused: the note shows. The card reads this (data-note-open)
+  // to rise above the connectors and its neighbours while it does.
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const ref = useRef(null);
 
   useEffect(() => {
@@ -30,8 +34,13 @@ export default function CommentPin({ text, className }) {
     <div
       ref={ref}
       data-no-drag
+      data-note-open={pinned || hovered || focused || undefined}
       className={cn("group/pin absolute z-20", className)}
       onPointerDown={(e) => e.stopPropagation()}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
       <button
         type="button"

@@ -125,6 +125,8 @@ export default function CanvasCard({
       className={cn(
         "group/card absolute top-0 left-0 scroll-mt-20 scroll-mb-28 outline-none",
         free ? "z-40" : selected ? "z-30" : "z-10",
+        // An open comment note sits above the connectors (z-50).
+        "has-[[data-note-open]]:z-[60]",
       )}
     >
       {isDragging ? (

@@ -1,9 +1,12 @@
 import { PlayIcon, PlusIcon } from "@radix-ui/react-icons";
+import { cn } from "../../lib/classnames";
+import useSelectable from "../canvas/useSelectable";
 
 /**
  * Miranda's story as a Figma prototype flow: a starting point, a frame per
  * step and a noodle between each, ending on an empty frame for what's
  * next. Runs left to right on wide screens and top to bottom on phones.
+ * Each step can be clicked to select it, like a layer.
  */
 export default function StoryFlow({ steps }) {
   return (
@@ -13,21 +16,7 @@ export default function StoryFlow({ steps }) {
           key={step.name}
           className="flex flex-col lg:min-w-0 lg:flex-1 lg:flex-row"
         >
-          <div className="lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
-            <div className="mb-1.5 flex h-5 items-center gap-2 text-[12px] text-muted">
-              {i === 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-px text-[11px] font-medium text-on-accent">
-                  <PlayIcon aria-hidden="true" className="h-3 w-3" />
-                  Flow 1
-                </span>
-              )}
-              <span className="truncate">{step.name}</span>
-            </div>
-            <div className="rounded-lg border border-line bg-card p-4 transition-colors hover:border-accent lg:flex-1">
-              <h3 className="font-semibold">{step.title}</h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed">{step.text}</p>
-            </div>
-          </div>
+          <Step step={step} first={i === 0} />
           <Noodle />
         </li>
       ))}
@@ -41,6 +30,61 @@ export default function StoryFlow({ steps }) {
         </div>
       </li>
     </ol>
+  );
+}
+
+const HANDLES = [
+  "-top-[5px] -left-[5px]",
+  "-top-[5px] -right-[5px]",
+  "-bottom-[5px] -left-[5px]",
+  "-right-[5px] -bottom-[5px]",
+];
+
+// One step. Hover draws Figma's square outline over its bounds; clicking
+// selects it, with handles on the corners. Nothing moves or resizes.
+function Step({ step, first }) {
+  const { ref, selected } = useSelectable();
+
+  return (
+    <div className="group/step lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
+      <div
+        className={cn(
+          "mb-1.5 flex h-5 items-center gap-2 text-[12px] transition-colors",
+          selected ? "text-accent" : "text-muted group-hover/step:text-accent",
+        )}
+      >
+        {first && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-px text-[11px] font-medium text-on-accent">
+            <PlayIcon aria-hidden="true" className="h-3 w-3" />
+            Flow 1
+          </span>
+        )}
+        <span className="truncate">{step.name}</span>
+      </div>
+      <div
+        ref={ref}
+        className="relative cursor-default rounded-lg border border-line bg-card p-4 lg:flex-1"
+      >
+        <h3 className="font-semibold">{step.title}</h3>
+        <p className="mt-1.5 text-[14px] leading-relaxed">{step.text}</p>
+
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute -inset-px border-2 border-accent",
+            selected ? "opacity-100" : "opacity-0 group-hover/step:opacity-100",
+          )}
+        />
+        {selected &&
+          HANDLES.map((spot) => (
+            <span
+              key={spot}
+              aria-hidden="true"
+              className={`pointer-events-none absolute h-2.5 w-2.5 border-[1.5px] border-accent bg-white ${spot}`}
+            />
+          ))}
+      </div>
+    </div>
   );
 }
 

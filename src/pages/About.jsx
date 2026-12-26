@@ -38,7 +38,8 @@ export default function About() {
           dragging={false}
           resizable={!isSmallScreen}
           label="photos"
-          className="bg-frame"
+          selectable
+          className="bg-frame shadow-[0_0_0_1px_var(--line)]"
         >
           <Polaroids photos={photos} />
         </ResizableBox>

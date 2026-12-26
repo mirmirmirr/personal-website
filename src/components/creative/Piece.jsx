@@ -1,5 +1,6 @@
 import { cn } from "../../lib/classnames";
 import CommentPin from "../canvas/CommentPin";
+import { useCanvasImage } from "./useImage";
 
 /**
  * One piece of work on the canvas, dressed as the kind of thing it is:
@@ -8,7 +9,8 @@ import CommentPin from "../canvas/CommentPin";
  * large; a note, if it has one, is a comment pin on its corner.
  */
 export default function Piece({ piece, delay, onOpen, onFocus }) {
-  const { kind, x, y, w, h, rotate, src, title, note } = piece;
+  const { kind, x, y, w, h, rotate, title, note } = piece;
+  const image = useCanvasImage(piece);
 
   return (
     <div
@@ -33,7 +35,7 @@ export default function Piece({ piece, delay, onOpen, onFocus }) {
         >
           <Dressing kind={kind} w={w} h={h} caption={title}>
             <img
-              src={src}
+              {...image}
               alt=""
               width={w}
               height={h}

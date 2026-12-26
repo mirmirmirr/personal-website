@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/classnames";
+import { smallSrc } from "../../lib/webp";
 import StickerPeel from "./StickerPeel";
 import { presetFor } from "./stickerPresets";
 import { stickerize } from "./stickerize";
@@ -74,10 +75,13 @@ function Sticker({ piece, zone, delay, onOpen, onFocus }) {
 
   useEffect(() => {
     let cancelled = false;
-    stickerize(piece.src).then(
-      (result) => !cancelled && setArt(result),
-      () => {}, // keep the plain picture if the image can't be processed
-    );
+    // The small copy is plenty for a sticker; the original if it is missing.
+    stickerize(smallSrc(piece.src))
+      .catch(() => stickerize(piece.src))
+      .then(
+        (result) => !cancelled && setArt(result),
+        () => {}, // keep the plain picture if the image can't be processed
+      );
     return () => {
       cancelled = true;
     };
@@ -139,7 +143,7 @@ function Sticker({ piece, zone, delay, onOpen, onFocus }) {
         }}
       >
         <img
-          src={art ? art.url : piece.src}
+          src={art ? art.url : smallSrc(piece.src)}
           alt=""
           draggable={false}
           className="creative-drop-in block max-w-none drop-shadow-[0_3px_5px_rgba(0,0,0,0.22)] select-none"

@@ -4,6 +4,7 @@ import {
   ChevronRightIcon,
   Cross2Icon,
 } from "@radix-ui/react-icons";
+import { useImage } from "./useImage";
 
 /**
  * A piece shown large over the canvas, with its title and note. Arrow keys
@@ -12,6 +13,9 @@ import {
  */
 export default function Lightbox({ piece, onClose, onStep }) {
   const ref = useRef(null);
+  // The small copy shows at once (it's usually loaded already); the full
+  // one takes its place when it arrives.
+  const image = useImage(piece?.src ?? "", Boolean(piece));
 
   useEffect(() => {
     const dialog = ref.current;
@@ -42,7 +46,7 @@ export default function Lightbox({ piece, onClose, onStep }) {
       {piece && (
         <figure className="flex flex-col items-center gap-4 px-16 py-10">
           <img
-            src={piece.src}
+            {...image}
             alt={piece.title}
             className="max-h-[78vh] max-w-[min(1100px,80vw)] rounded-[3px] object-contain shadow-2xl"
           />

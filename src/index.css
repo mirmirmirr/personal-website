@@ -101,19 +101,13 @@ body {
   font-family: var(--font-body);
 }
 
-/* Switching light and dark: every colour changes at once. Elements' own
-   transitions are off for the moment, and the page crossfades as a whole
-   (see useTheme). */
+/* Switching light and dark: every colour changes at once, with elements'
+   own transitions off for the moment (see useTheme). */
 .theme-switching,
 .theme-switching *,
 .theme-switching *::before,
 .theme-switching *::after {
   transition: none !important;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.3s;
-  animation-timing-function: ease;
 }
 
 :root {

@@ -99,6 +99,25 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
+  /* The canvas's dot grid, behind every page; it shrinks with the
+     overview zoom. The creative canvas draws its own over it. */
+  background-image: radial-gradient(
+    circle,
+    var(--line) 1.2px,
+    transparent 1.3px
+  );
+  background-size: calc(28px * var(--zoom, 1)) calc(28px * var(--zoom, 1));
+}
+
+/* A scrolling page zoomed out into an overview: frames outline on hover
+   and a click zooms into them. The outline is drawn inside the shrunk
+   page, so it's thickened to stay 2px on screen. */
+.overview [data-frame] {
+  cursor: zoom-in;
+}
+.overview [data-frame]:hover {
+  outline: calc(2px / var(--z, 1)) solid var(--accent);
+  outline-offset: calc(6px / var(--z, 1));
 }
 
 /* Switching light and dark: every colour changes at once, with elements'

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { selection } from "./canvas/selection";
+import { overview } from "./overview/overview";
+import { viewport } from "./creative/viewport";
 
 const SIZE = 20; // ruler thickness, px
 const STEP = 100; // px between labels
@@ -10,6 +12,9 @@ const LABEL_GAP = 6; // least space between a label and a highlighted edge
  * top-left corner of the page's content column (marked `data-ruler-origin`),
  * and the vertical ruler scrolls with the page. When a card is selected, its
  * span is highlighted with its edge positions in the accent colour.
+ * Numbers are page px, so they still mean the same thing zoomed out.
+ * On the creative canvas, 0,0 is the canvas's own origin and the numbers
+ * are canvas units, following its pan and zoom.
  *
  * Drawn on canvases and only redrawn when something it shows has changed.
  */
@@ -22,9 +27,14 @@ export default function Rulers() {
     let lastKey = "";
 
     const paint = () => {
-      const origin = document
-        .querySelector("[data-ruler-origin]")
-        ?.getBoundingClientRect();
+      // The creative canvas fills the window, so its view's x, y are
+      // already screen positions.
+      const view = viewport.active ? viewport.get() : null;
+      const origin = view
+        ? { left: view.x, top: view.y }
+        : document
+            .querySelector("[data-ruler-origin]")
+            ?.getBoundingClientRect();
       if (!origin) return;
       const sel = selection.get()?.getBoundingClientRect() ?? null;
       // The viewport without the page's scrollbars, which take up space.
@@ -32,6 +42,7 @@ export default function Rulers() {
       const h = document.documentElement.clientHeight;
       const theme = document.documentElement.className;
       const accent = document.documentElement.dataset.accent;
+      const scale = view ? view.z : overview.get();
 
       const key = [
         w,
@@ -40,6 +51,7 @@ export default function Rulers() {
         origin.top,
         theme,
         accent,
+        scale,
         sel && [sel.left, sel.top, sel.width, sel.height],
       ].join();
       if (key === lastKey) return;
@@ -58,6 +70,7 @@ export default function Rulers() {
         origin: origin.left,
         band: sel && [sel.left, sel.right],
         colors,
+        scale,
         vertical: false,
       });
       drawRuler(leftRef.current, {
@@ -65,6 +78,7 @@ export default function Rulers() {
         origin: origin.top,
         band: sel && [sel.top, sel.bottom],
         colors,
+        scale,
         vertical: true,
       });
     };
@@ -104,7 +118,7 @@ export default function Rulers() {
   );
 }
 
-function drawRuler(canvas, { length, origin, band, colors, vertical }) {
+function drawRuler(canvas, { length, origin, band, colors, scale, vertical }) {
   if (!canvas) return;
   const dpr = window.devicePixelRatio || 1;
   const [cw, ch] = vertical ? [SIZE, length] : [length, SIZE];
@@ -159,7 +173,7 @@ function drawRuler(canvas, { length, origin, band, colors, vertical }) {
   // narrow for both.
   const edges = band
     ? band.map((edge, i) => {
-        const text = String(Math.round(edge - origin));
+        const text = String(Math.round((edge - origin) / scale));
         return { edge, text, width: ctx.measureText(text).width, i };
       })
     : [];
@@ -171,10 +185,14 @@ function drawRuler(canvas, { length, origin, band, colors, vertical }) {
     }
   }
 
-  const first = Math.floor(-origin / STEP) * STEP;
+  // Numbers are page px, so zoomed out they spread further apart in page
+  // terms; the step doubles until labels have room again.
+  let step = STEP;
+  while (step * scale < STEP * 0.6) step *= 2;
+  const first = Math.floor(-origin / scale / step) * step;
   ctx.fillStyle = colors.text;
-  for (let v = first; origin + v < length + STEP; v += STEP) {
-    const at = Math.round(origin + v) + 0.5;
+  for (let v = first; origin + v * scale < length + step * scale; v += step) {
+    const at = Math.round(origin + v * scale) + 0.5;
     ctx.fillRect(at - 0.5, 0, 1, 4);
     const text = String(v);
     const half = ctx.measureText(text).width / 2;

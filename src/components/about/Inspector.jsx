@@ -9,7 +9,7 @@ import FillField from "./FillField";
  */
 export default function Inspector({ intro, properties, interests, resume }) {
   return (
-    <div className="grid gap-6 md:grid-cols-12 md:gap-0">
+    <div data-frame className="grid gap-6 md:grid-cols-12 md:gap-0">
       <Selected intro={intro} />
       <Panel properties={properties} interests={interests} resume={resume} />
     </div>

@@ -2,21 +2,41 @@ import { useEffect, useRef, useState } from "react";
 import { MinusIcon, PlusIcon } from "@radix-ui/react-icons";
 import { cn } from "../../lib/classnames";
 import { useZoom, viewport } from "../creative/viewport";
+import { overview, useOverviewZoom } from "../overview/overview";
 import { Tip, tool, toolHover } from "./shared";
 
-const PRESETS = [
-  { label: "Zoom to fit", keys: "⇧1", run: () => viewport.fit() },
-  { label: "Zoom to 50%", run: () => viewport.zoomTo(0.5) },
-  { label: "Zoom to 100%", keys: "0", run: () => viewport.zoomTo(1) },
-  { label: "Zoom to 200%", run: () => viewport.zoomTo(2) },
-];
+// The creative canvas zooms both ways; the scrolling pages only zoom out
+// from 100%, into an overview.
+const TARGETS = {
+  canvas: {
+    store: viewport,
+    useZ: useZoom,
+    presets: [
+      { label: "Zoom to fit", keys: "⇧1", run: () => viewport.fit() },
+      { label: "Zoom to 50%", run: () => viewport.zoomTo(0.5) },
+      { label: "Zoom to 100%", keys: "0", run: () => viewport.zoomTo(1) },
+      { label: "Zoom to 200%", run: () => viewport.zoomTo(2) },
+    ],
+  },
+  page: {
+    store: overview,
+    useZ: useOverviewZoom,
+    presets: [
+      { label: "Zoom to fit", keys: "⇧1", run: () => overview.fit() },
+      { label: "Zoom to 50%", run: () => overview.zoomTo(0.5) },
+      { label: "Zoom to 100%", keys: "0", run: () => overview.zoomTo(1) },
+    ],
+  },
+};
 
 /**
  * Zoom out, the current zoom (which opens a menu of presets) and zoom in,
- * for the creative canvas.
+ * for the creative canvas (`target="canvas"`) or a scrolling page's
+ * overview (`target="page"`).
  */
-export default function ZoomControl() {
-  const z = useZoom();
+export default function ZoomControl({ target = "canvas" }) {
+  const { store, useZ, presets } = TARGETS[target];
+  const z = useZ();
   const [menu, setMenu] = useState(false);
   const ref = useRef(null);
 
@@ -40,7 +60,7 @@ export default function ZoomControl() {
         <button
           type="button"
           aria-label="Zoom out"
-          onClick={viewport.zoomOut}
+          onClick={store.zoomOut}
           className={cn(tool, "w-8 cursor-pointer", toolHover)}
         >
           <MinusIcon aria-hidden="true" className="h-4 w-4" />
@@ -60,7 +80,7 @@ export default function ZoomControl() {
         <button
           type="button"
           aria-label="Zoom in"
-          onClick={viewport.zoomIn}
+          onClick={store.zoomIn}
           className={cn(tool, "w-8 cursor-pointer", toolHover)}
         >
           <PlusIcon aria-hidden="true" className="h-4 w-4" />
@@ -72,7 +92,7 @@ export default function ZoomControl() {
           role="menu"
           className="absolute top-full left-1/2 mt-3 w-48 -translate-x-1/2 rounded-xl bg-frame p-1.5 text-[13px] shadow-lg ring-1 ring-black/5 dark:ring-white/10"
         >
-          {PRESETS.map(({ label, keys, run }) => (
+          {presets.map(({ label, keys, run }) => (
             <button
               key={label}
               type="button"

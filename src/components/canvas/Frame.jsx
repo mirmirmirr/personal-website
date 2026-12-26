@@ -12,7 +12,11 @@ export default function Frame({ label, actions, className, children }) {
   const id = useId();
 
   return (
-    <section aria-labelledby={id} className={cn("group/frame", className)}>
+    <section
+      aria-labelledby={id}
+      data-frame
+      className={cn("group/frame", className)}
+    >
       <div className="mb-2 flex min-h-7 items-end justify-between gap-4">
         <h2
           id={id}

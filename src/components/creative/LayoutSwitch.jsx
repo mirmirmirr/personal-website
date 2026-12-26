@@ -1,5 +1,6 @@
 import { cn } from "../../lib/classnames";
 import { Panel } from "../toolbar/shared";
+import { useRulers } from "../rulersSetting";
 
 const OPTIONS = [
   { value: "mixed", label: "mixed" },
@@ -12,9 +13,14 @@ const OPTIONS = [
  * its groups.
  */
 export default function LayoutSwitch({ value, onChange }) {
+  // Clear of the rulers when they're showing (wider screens only).
+  const showRulers = useRulers();
   return (
     <div
-      className="fixed top-4 left-4 z-40"
+      className={cn(
+        "fixed top-4 left-4 z-40",
+        showRulers && "md:top-9 md:left-9",
+      )}
       // Not a drag on the canvas.
       onPointerDown={(e) => e.stopPropagation()}
     >

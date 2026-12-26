@@ -32,7 +32,12 @@ export default function ResizableBox({
 }) {
   const { ref: selectRef, selected } = useSelectable();
   const rndRef = useCallback(
-    (rnd) => selectRef(rnd?.getSelfElement() ?? null),
+    (rnd) => {
+      const el = rnd?.getSelfElement() ?? null;
+      // A frame for the overview zoom to land on.
+      if (el) el.dataset.frame = "";
+      selectRef(el);
+    },
     [selectRef],
   );
   const active = !selectable || selected;

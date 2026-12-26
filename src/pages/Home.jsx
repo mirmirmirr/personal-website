@@ -57,7 +57,7 @@ export default function Landing() {
 
         {/* The photo sits like an image placed on the canvas, with its
             layer name above it. */}
-        <div className="md:col-span-4 md:mt-24">
+        <div data-frame className="md:col-span-4 md:mt-24">
           <div
             aria-hidden="true"
             className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-muted"

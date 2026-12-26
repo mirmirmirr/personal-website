@@ -184,6 +184,18 @@
           "title": "Philippine American League (PAL)",
           "width": 874,
           "height": 874
+        },
+        {
+          "src": "/art/stickers/steve.png",
+          "title": "Dino Steve, HackRPI 2024",
+          "width": 900,
+          "height": 900
+        },
+        {
+          "src": "/art/stickers/pidgeon.png",
+          "title": "Pidgeon, HackRPI 2024",
+          "width": 900,
+          "height": 900
         }
       ]
     },
@@ -198,6 +210,54 @@
           "title": "me, behind the camera",
           "width": 1280,
           "height": 853
+        },
+        {
+          "src": "/pictures/hackrpi_2026.JPG",
+          "title": "hackrpi, 2026",
+          "width": 1920,
+          "height": 1280
+        },
+        {
+          "src": "/pictures/IMG_4763.JPG",
+          "title": "register for hackrpi!, 2026",
+          "width": 1920,
+          "height": 1280
+        },
+        {
+          "src": "/pictures/world_cup.jpeg",
+          "title": "walk it off, soccer match",
+          "width": 1920,
+          "height": 1280
+        },
+        {
+          "src": "/pictures/IMG_4642.jpeg",
+          "title": "benched, soccer match",
+          "width": 1920,
+          "height": 1279
+        },
+        {
+          "src": "/pictures/IMG_7462.JPG",
+          "title": "waiting for liftoff, adk balloon festival",
+          "width": 1280,
+          "height": 1920
+        },
+        {
+          "src": "/pictures/IMG_7550.JPG",
+          "title": "first balloon, adk balloon festival",
+          "width": 1920,
+          "height": 1280
+        },
+        {
+          "src": "/pictures/IMG_7450.JPG",
+          "title": "look up!, adk balloon festival",
+          "width": 1920,
+          "height": 1280
+        },
+        {
+          "src": "/pictures/IMG_7376.JPG",
+          "title": "everyone stopping to watch, adk balloon festival",
+          "width": 1920,
+          "height": 1280
         }
       ]
     }

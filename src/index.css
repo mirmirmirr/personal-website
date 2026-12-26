@@ -99,9 +99,21 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease; /* Smooth transition */
+}
+
+/* Switching light and dark: every colour changes at once. Elements' own
+   transitions are off for the moment, and the page crossfades as a whole
+   (see useTheme). */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: ease;
 }
 
 :root {

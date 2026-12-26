@@ -12,17 +12,17 @@ export default function Portfolio() {
     <CreativeCanvas
       groups={work.groups}
       intro={
-        <>
+        <div className="flex flex-col gap-2">
           <p className="font-hand text-[26px] text-accent">drag to explore!</p>
-          <h1 className="mt-1 text-[32px] font-bold">Creative Work</h1>
-          <p className="mt-2">I love creating art in my free time.</p>
-          <p className="mt-6 text-[13px] text-muted pointer-coarse:hidden">
+          <h1 className="text-[32px] font-bold">Creative Work</h1>
+          <p>What I make when I&apos;m not in VS Code</p>
+          <p className="text-[13px] text-muted pointer-coarse:hidden">
             Drag or scroll to move · pinch or ⌘ scroll to zoom
           </p>
-          <p className="mt-6 hidden text-[13px] text-muted pointer-coarse:block">
+          <p className="hidden text-[13px] text-muted pointer-coarse:block">
             Drag to move · pinch to zoom
           </p>
-        </>
+        </div>
       }
     />
   );

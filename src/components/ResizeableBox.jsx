@@ -59,7 +59,7 @@ export default function ResizableBox({
       className={cn("border-2 border-accent", className)}
     >
       {label && (
-        <span className="absolute -top-7 left-0 flex items-center gap-1.5 text-[13px] font-medium text-accent">
+        <span className="absolute -top-7 left-0 flex items-center gap-1.5 text-[13px] font-medium text-accent lowercase">
           <FrameIcon aria-hidden="true" className="h-3.5 w-3.5" />
           {label}
         </span>

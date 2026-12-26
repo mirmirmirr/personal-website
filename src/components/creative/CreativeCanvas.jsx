@@ -320,7 +320,7 @@ function GroupLabel({ group }) {
       className="absolute"
       style={{ left: group.x, top: group.y - LABEL_SPACE, width: group.width }}
     >
-      <h2 className="flex items-center gap-1.5 text-[13px] font-medium text-muted">
+      <h2 className="flex items-center gap-1.5 text-[13px] font-medium text-muted lowercase">
         <span aria-hidden="true">#</span>
         {group.label}
       </h2>

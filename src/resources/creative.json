@@ -4,7 +4,7 @@
       "id": "paintings",
       "label": "paintings & drawings",
       "kind": "paper",
-      "note": "I don't draw as much as I used to, but these are my favorites!",
+      "note": "i don't draw as much as i used to, but these are my favorites!",
       "items": [
         {
           "src": "/art/Bread16.jpeg",
@@ -66,7 +66,7 @@
       "id": "design",
       "label": "graphic design",
       "kind": "print",
-      "note": "Posters, merch, and branding for clubs I was part of :)",
+      "note": "posters, merch, and branding for clubs i was part of :)",
       "items": [
         {
           "src": "/art/hackrpi/banner2024.png",
@@ -140,7 +140,7 @@
       "id": "stickers",
       "label": "stickers",
       "kind": "sticker",
-      "note": "Peel them, toss them, click to see them bigger ;p",
+      "note": "peel them, toss them, click to see them bigger ;p",
       "items": [
         {
           "src": "/art/logos/saseLogo.png",
@@ -191,7 +191,7 @@
       "id": "photos",
       "label": "photography",
       "kind": "polaroid",
-      "note": "Mostly friends, food, and places I've been.",
+      "note": "mostly friends, food, and places i've been.",
       "items": [
         {
           "src": "/pictures/photographer.JPEG",

@@ -16,7 +16,7 @@ export const experienceData = [
     id: 1,
     title: "Software Engineer Intern",
     company: "Lockheed Martin",
-    note: "Came back for a second summer.",
+    note: "came back for a second summer.",
     duration: ["May 2025 - August 2025", "May 2024 - August 2024"],
     images: ["/company_logos/lockheed.png"],
     description: [
@@ -89,7 +89,7 @@ export const projectData = [
     id: 13,
     title: "Plancake",
     site: "https://plancake.org",
-    note: "Built with friends in our spare time. Still adding features.",
+    note: "built with friends in our spare time. still adding features.",
     stack: ["Next.js", "TailwindCSS", "Django", "PostgreSQL"],
     duration: ["May 2025 - Present"],
     images: ["/projects/plancake-dark.png"],
@@ -164,7 +164,7 @@ export const projectData = [
   {
     id: 16,
     title: "FlyBy",
-    note: "Took second place at the NSBE x SHPE hackathon.",
+    note: "took second place at the nsbe x shpe hackathon.",
     stack: ["React", "Typescript", "Python", "FastAPI"],
     duration: ["February 2025"],
     images: ["/projects/flyby.png"],
@@ -190,7 +190,7 @@ export const projectData = [
   {
     id: 11,
     title: "tomeeto",
-    note: "Our first try at group scheduling. It grew up into Plancake.",
+    note: "our first try at group scheduling. it grew up into plancake.",
     stack: ["React", "TailwindCSS", "Flask", "MySQL"],
     duration: ["September 2024 - December 2024"],
     images: ["/projects/tomeetohome.png", "/projects/tomeeto.png"],

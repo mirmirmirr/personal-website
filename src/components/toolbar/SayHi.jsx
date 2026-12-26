@@ -6,9 +6,9 @@ import { EMAIL } from "./links";
 const ADDRESS = EMAIL.replace("mailto:", "");
 
 /**
- * The contact button, drawn like the comment pins on the canvas: Miranda's
- * avatar in a lavender speech bubble. Hover or focus previews a note with
- * her email; a click keeps it open until you click away or press Escape.
+ * The contact button: Miranda's avatar in a lavender pill. Hover or focus
+ * previews a note with her email; a click keeps it open until you click
+ * away or press Escape.
  */
 export default function SayHi() {
   const [pinned, setPinned] = useState(false);
@@ -52,7 +52,7 @@ export default function SayHi() {
         type="button"
         aria-expanded={pinned}
         onClick={() => setPinned((p) => !p)}
-        className="flex h-9 cursor-pointer items-center gap-2 rounded-[18px_18px_18px_4px] bg-lavender py-1 pr-4 pl-1 text-black transition-transform outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-frame"
+        className="flex h-9 cursor-pointer items-center gap-2 rounded-full bg-lavender py-1 pr-4 pl-1 text-black transition-transform outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-frame"
       >
         <img
           src="/pictures/avatar.png"
@@ -62,11 +62,11 @@ export default function SayHi() {
         <span className="font-hand text-[17px]">say hi!</span>
       </button>
 
-      {/* The top padding bridges the gap, so the note stays open while the
-          pointer moves down onto it. */}
+      {/* The note sits a little below the toolbar; the top padding bridges
+          that gap, so it stays open while the pointer moves down onto it. */}
       <div
         className={cn(
-          "pointer-events-none absolute top-full right-0 pt-2 opacity-0 transition duration-150 group-focus-within/hi:pointer-events-auto group-focus-within/hi:opacity-100 group-hover/hi:pointer-events-auto group-hover/hi:opacity-100",
+          "pointer-events-none absolute top-full right-0 pt-6 opacity-0 transition duration-150 group-focus-within/hi:pointer-events-auto group-focus-within/hi:opacity-100 group-hover/hi:pointer-events-auto group-hover/hi:opacity-100",
           pinned && "pointer-events-auto opacity-100",
         )}
       >
@@ -78,7 +78,7 @@ export default function SayHi() {
             Miranda
           </span>
           <span className="font-hand text-[16px]">
-            I&apos;d love to hear from you! Send me a note at
+            i&apos;d love to hear from you! send me a note at
           </span>
           <div className="mt-2 flex items-center gap-1 rounded-[8px] bg-black/5 py-1 pr-1 pl-2.5 dark:bg-white/10">
             <a

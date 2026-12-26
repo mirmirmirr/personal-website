@@ -6,6 +6,7 @@ import { FRAME_PADDING } from "./layout";
 /**
  * A Figma-style frame: a surface with its name sitting just above the
  * top-left corner, and room on the right of that line for frame actions.
+ * Frame names are always lowercase, like layer names.
  */
 export default function Frame({ label, actions, className, children }) {
   const id = useId();
@@ -15,7 +16,7 @@ export default function Frame({ label, actions, className, children }) {
       <div className="mb-2 flex min-h-7 items-end justify-between gap-4">
         <h2
           id={id}
-          className="flex items-center gap-1.5 text-[13px] font-medium text-muted transition-colors group-hover/frame:text-accent"
+          className="flex items-center gap-1.5 text-[13px] font-medium text-muted lowercase transition-colors group-hover/frame:text-accent"
         >
           <FrameIcon aria-hidden="true" className="h-3.5 w-3.5" />
           {label}

@@ -31,7 +31,7 @@ export default function Projects() {
   return (
     <div className="flex flex-col gap-14">
       <CanvasBoard
-        label="Experience & Research"
+        label="experience & research"
         items={experienceData}
         defaults={EXPERIENCE_SIZES}
         getName={(item) => item.company}
@@ -40,7 +40,7 @@ export default function Projects() {
         )}
       />
       <CanvasBoard
-        label="Projects"
+        label="projects"
         items={projectData}
         defaults={PROJECT_SIZES}
         connectors={PROJECT_LINKS}

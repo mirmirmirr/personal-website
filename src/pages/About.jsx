@@ -37,14 +37,14 @@ export default function About() {
           height={isSmallScreen ? 560 : 400}
           dragging={false}
           resizable={!isSmallScreen}
-          label="Photos"
+          label="photos"
           className="bg-frame"
         >
           <Polaroids photos={photos} />
         </ResizableBox>
       </div>
 
-      <Frame label="How I got here">
+      <Frame label="how i got here">
         <div className="p-2 md:p-4">
           <StoryFlow steps={story} />
         </div>

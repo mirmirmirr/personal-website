@@ -27,11 +27,11 @@ export default function Landing() {
           <ResizableBox
             dragging={!isSmallScreen}
             resizable={!isSmallScreen}
-            label="Intro"
+            label="intro"
           >
             {/* Sized against the frame, so the name scales as it's resized. */}
             <div className="@container p-5 md:p-8">
-              <p className="font-hand text-xl md:text-2xl">Hello! My name is</p>
+              <p className="font-hand text-xl md:text-2xl">hello! my name is</p>
               <h1 className="-ml-[0.04em] font-hand text-[21cqw] leading-[1.1] font-normal underline decoration-accent decoration-[max(2px,0.025em)] underline-offset-[0.12em] [text-decoration-skip-ink:none]">
                 Miranda
               </h1>

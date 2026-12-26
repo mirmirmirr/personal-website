@@ -21,9 +21,7 @@ export default function Rulers() {
     let frame = 0;
     let lastKey = "";
 
-    const draw = () => {
-      frame = requestAnimationFrame(draw);
-
+    const paint = () => {
       const origin = document
         .querySelector("[data-ruler-origin]")
         ?.getBoundingClientRect();
@@ -71,8 +69,19 @@ export default function Rulers() {
       });
     };
 
+    const draw = () => {
+      frame = requestAnimationFrame(draw);
+      paint();
+    };
+
+    // A theme switch repaints at once rather than on the next frame, so
+    // the rulers change with the rest of the page.
+    window.addEventListener("themechange", paint);
     frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("themechange", paint);
+    };
   }, []);
 
   return (

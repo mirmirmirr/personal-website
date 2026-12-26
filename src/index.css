@@ -4,11 +4,12 @@
 
 /* Miranda's handwriting, for the parts of the site in her own voice: her
    name, labels, notes and the toolbars. The digits and symbols were drawn
-   to match her letters. */
+   to match her letters. index.html preloads it, and "block" keeps the
+   text hidden for the moment it takes rather than flashing another font. */
 @font-face {
   font-family: "Mirfont";
-  src: url("./assets/fonts/Mirfont-Regular.woff2") format("woff2");
-  font-display: swap;
+  src: url("/fonts/Mirfont-Regular.woff2") format("woff2");
+  font-display: block;
 }
 
 @theme {
@@ -20,7 +21,8 @@
      in light mode so it reads on the pale page. */
   --color-lavender: #a7a8c6;
 
-  --font-hand: "Mirfont", cursive;
+  /* If Mirfont fails to load, and for any letter it lacks, the body font. */
+  --font-hand: "Mirfont", "DM Sans Variable", system-ui, sans-serif;
   --color-black: #141819;
   --color-white: #f5f5f5;
 
